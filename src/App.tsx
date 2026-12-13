@@ -425,10 +425,12 @@ export function App(){
       {/* 六十四卦 */}
       <div id="hexagrams" style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:16,maxWidth:1180,margin:"0 auto",padding:"0 40px 20px"}}>
         <section style={{background:"#fff",borderRadius:20,padding:18}}>
-          <h3 style={{fontSize:22}}>六十四卦列表（文王卦序）</h3><p style={{fontSize:14,color:"#555",lineHeight:1.7}}>{filterBagua==="全部" ? "顯示全部 64 卦，點上方八卦可篩選。" : `篩選：${filterBagua}（${BAGUA_EN[filterBagua]}）· 上卦或下卦含「${filterBagua}」的卦，共 ${filtered.length} 卦：${filtered.map(h=>h.full).join("、"）}。點「全部」可回到 64 卦。`}</p><button onClick={()=>setFilterBagua("全部")} style={{...btn, marginBottom:10}}>{filterBagua==="全部"?"目前：全部 64 卦":"清除篩選 · 回到全部 64 卦"}</button>
+          <h3 style={{fontSize:22}}>六十四卦列表（文王卦序）</h3><p style={{fontSize:14,color:"#555",lineHeight:1.7}}>{filterBagua==="全部" ? "顯示全部 64 卦，點上方八卦可篩選。" : `篩選：${filterBagua}（${BAGUA_EN[filterBagua]}）· 上卦或下卦含「${filterBagua}」的卦，共 ${filtered.length} 卦：${filtered.map(h=>h.full).join("、")}。點「全部」可回到 64 卦。`}</p><button onClick={()=>setFilterBagua("全部")} style={{...btn, marginBottom:10}}>{filterBagua==="全部"?"目前：全部 64 卦":"清除篩選 · 回到全部 64 卦"}</button>
           <div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:10,maxHeight:520,overflow:"auto",paddingRight:4}}>
-            {filtered.map((h)=>{ const i = HEX.indexOf(h as any); return (
-              <button key={i} onClick={()=>{setSelected(i); setChanging([]);}} style={{padding:12,borderRadius:14,border:selected===i?"2px solid #a83226":"1px solid #eee",background:selected===i?"#fff3e8":"#fff",cursor:"pointer",textAlign:"left"}}>
+            {filtered.map((h)=>{
+              const i = HEX.findIndex((x)=>x.full===h.full);
+              return (
+              <button key={h.full} onClick={()=>{setSelected(i); setChanging([]);}} style={{padding:12,borderRadius:14,border:selected===i?"2px solid #a83226":"1px solid #eee",background:selected===i?"#fff3e8":"#fff",cursor:"pointer",textAlign:"left"}}>
                 <div style={{fontSize:11,color:"#999"}}>第{i+1}卦</div><div style={{fontSize:20,fontWeight:800}}>{h.name}</div><div style={{fontSize:12,color:"#666"}}>{h.full}</div><div style={{fontSize:11,color:"#999"}}>{h.upper}上 · {h.lower}下</div>
               </button>
               );

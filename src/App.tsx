@@ -87,7 +87,7 @@ function yearGanzhi(d:Date){
 }
 // 節氣月支：以 2026 年節氣日為基準推算，寅月=立春-驚蟄，卯=驚蟄-清明…丑=小寒-立春
 // 2026 節氣日表 (月/日)
-const TERM_DATES_2026:[number,number][]=[[1,5],[1,20],[2,4],[2,18],[3,5],[3,20],[4,4],[4,20],[5,5],[5,21],[6,5],[6,21],[7,7],[7,22],[8,7],[8,23],[9,7],[9,23],[10,8],[10,23],[11,7],[11,22],[12,7],[12,22]];
+const TERM_DATES_2026:[number,number][]=[[1,5],[1,20],[2,4],[2,18],[3,5],[3,20],[4,4],[4,20],[5,5],[5,21],[6,5],[6,21],[7,7],[7,22],[8,7],[8,23],[9,7],[9,23],[10,8],[10,23],[11,7],[11,22],[12,7],[12,21]];
 const TERM_NAMES_2026=["小寒","大寒","立春","雨水","驚蟄","春分","清明","穀雨","立夏","小滿","芒種","夏至","小暑","大暑","立秋","處暑","白露","秋分","寒露","霜降","立冬","小雪","大雪","冬至"];
 function monthGanzhi(d:Date, yearStem:string, yearNum:number){
   // 找出目前所處節氣月：以 2026 節氣日近似，其他年份 +/-1 天誤差可接受，重點是月支正確
@@ -153,7 +153,7 @@ function lunarFor(d:Date){
 }
 function solarTermFor(d:Date){
   const md=(d.getMonth()+1)*100+d.getDate();
-  if(md>=1222) return "冬至";
+  if(md>=1221) return "冬至";
   if(md>=1207) return "大雪";
   if(md>=1122) return "小雪";
   if(md>=1107) return "立冬";
@@ -178,6 +178,64 @@ function solarTermFor(d:Date){
   if(md>=120) return "大寒";
   if(md>=105) return "小寒";
   return "冬至";
+}
+// ---- 節氣國曆開始日：顯示「這個節氣是國曆幾月幾日起」 ----
+// 2024-2027 各節氣國曆開始日（月,日），其餘年份用 2026 表近似，誤差約 ±1 天
+const TERM_DATES_BY_YEAR: Record<number,[number,number][]> = {
+  2024:[[1,6],[1,20],[2,4],[2,19],[3,5],[3,20],[4,4],[4,19],[5,5],[5,20],[6,5],[6,21],[7,6],[7,22],[8,7],[8,22],[9,7],[9,22],[10,8],[10,23],[11,7],[11,22],[12,6],[12,21]],
+  2025:[[1,5],[1,20],[2,3],[2,18],[3,5],[3,20],[4,4],[4,20],[5,5],[5,21],[6,5],[6,21],[7,7],[7,22],[8,7],[8,23],[9,7],[9,23],[10,8],[10,23],[11,7],[11,22],[12,7],[12,21]],
+  2026:[[1,5],[1,20],[2,4],[2,18],[3,5],[3,20],[4,4],[4,20],[5,5],[5,21],[6,5],[6,21],[7,7],[7,22],[8,7],[8,23],[9,7],[9,23],[10,8],[10,23],[11,7],[11,22],[12,7],[12,21]],
+  2027:[[1,5],[1,20],[2,4],[2,18],[3,5],[3,20],[4,4],[4,20],[5,5],[5,21],[6,5],[6,21],[7,7],[7,22],[8,7],[8,23],[9,7],[9,23],[10,8],[10,23],[11,7],[11,22],[12,7],[12,21]],
+};
+function solarTermStartFor(d:Date, termName:string){
+  const idx = SOLAR_TERMS.indexOf(termName);
+  if(idx<0) return null;
+  const y = d.getFullYear();
+  // 若查詢日在該節氣當年開始日之前（例如 1/1 查到冬至），開始年就是前一年
+  const table = TERM_DATES_BY_YEAR[y] || TERM_DATES_BY_YEAR[2026];
+  const [m, day] = table[idx];
+  const startThisYear = new Date(y, m-1, day);
+  const d0 = new Date(y, d.getMonth(), d.getDate());
+  if(d0 < startThisYear){
+    const prev = TERM_DATES_BY_YEAR[y-1] || TERM_DATES_BY_YEAR[2026];
+    const [pm, pday] = prev[idx];
+    return new Date(y-1, pm-1, pday);
+  }
+  return startThisYear;
+}
+
+function solarTermSelectedStartText(d:Date, termName:string){
+  // 點小框看某個節氣：顯示「離查詢日最近的那一次」開始日
+  // 若該節氣今年已開始且不是目前所在的節氣，顯示下一年的開始日，才不會顯示一個已過去的日期
+  const cur = solarTermFor(d);
+  const idx = SOLAR_TERMS.indexOf(termName);
+  if(idx<0) return solarTermStartText(d, termName);
+  const y = d.getFullYear();
+  const table = TERM_DATES_BY_YEAR[y] || TERM_DATES_BY_YEAR[2026];
+  const [m, day] = table[idx];
+  const startThisYear = new Date(y, m-1, day);
+  const d0 = new Date(y, d.getMonth(), d.getDate());
+  if(termName===cur) return solarTermStartText(d, termName);
+  if(d0 >= startThisYear){
+    // 今年已過 -> 下一年
+    const next = TERM_DATES_BY_YEAR[y+1] || TERM_DATES_BY_YEAR[2026];
+    const [nm, nday] = next[idx];
+    const nd = new Date(y+1, nm-1, nday);
+    return `${nd.getFullYear()}年${nd.getMonth()+1}月${nd.getDate()}日（星期${weekday(nd)}）起`;
+  }
+  return solarTermStartText(d, termName);
+}
+function solarTermStartText(d:Date, termName:string){
+  const s = solarTermStartFor(d, termName);
+  if(!s) return "";
+  return `${s.getFullYear()}年${s.getMonth()+1}月${s.getDate()}日（星期${weekday(s)}）起`;
+}
+function solarTermShortDate(year:number, termName:string){
+  const idx = SOLAR_TERMS.indexOf(termName);
+  if(idx<0) return "";
+  const table = TERM_DATES_BY_YEAR[year] || TERM_DATES_BY_YEAR[2026];
+  const [m, day] = table[idx];
+  return `${m}/${day}`;
 }
 function ganzhiFor(d:Date){
   const yg=yearGanzhi(d);
@@ -204,6 +262,7 @@ export function App(){
   const qDate = useMemo(()=>{ const p=queryDate.split("-").map(Number); return new Date(p[0],p[1]-1,p[2]); },[queryDate]);
   const gz = useMemo(()=>ganzhiFor(qDate),[qDate]);
   const term = useMemo(()=>solarTermFor(qDate),[qDate]);
+  const termStartText = useMemo(()=>solarTermStartText(qDate, term),[qDate, term]);
   const filtered = useMemo(()=> HEX.filter((h)=> filterBagua==="全部" || h.upper===filterBagua || h.lower===filterBagua),[filterBagua]);
   const cur = HEX[selected];
   const todayHex = HEX[(qDate.getDate()+qDate.getMonth()*31+qDate.getFullYear())%64];
@@ -318,16 +377,27 @@ export function App(){
       <style>{`
         * { box-sizing: border-box; }
         html, body { overflow-x: hidden; }
-        /* 手機版：只在螢幕小於 760px 時生效，桌機完全不動 */
         @media (max-width: 760px) {
-          .m-header { padding: 10px 12px !important; flex-wrap: nowrap !important; gap: 8px !important; }
-          .m-header nav { gap: 10px !important; flex-wrap: nowrap !important; }
-          .m-header nav a { font-size: 13px !important; white-space: nowrap !important; }
-          .m-hero { grid-template-columns: 1fr !important; padding: 20px 16px 12px !important; gap: 0 !important; }
-          .m-hero h1 { font-size: 36px !important; line-height: 1.2 !important; white-space: normal !important; }
+          /* 頂部：上下兩排，不要左右硬擠，標題不准一字一排 */
+          .m-header { padding: 10px 14px 8px !important; flex-direction: column !important; align-items: stretch !important; gap: 8px !important; }
+          .m-header-top { width: 100% !important; flex-wrap: nowrap !important; }
+          .m-header-title { font-size: 17px !important; white-space: nowrap !important; line-height: 1.3 !important; }
+          .m-header-sub { font-size: 11px !important; white-space: nowrap !important; }
+          .m-header nav { width: 100% !important; gap: 0 !important; justify-content: space-between !important; flex-wrap: nowrap !important; }
+          .m-header nav a { font-size: 13px !important; white-space: nowrap !important; padding: 6px 2px !important; }
+          .m-header nav button { font-size: 14px !important; white-space: nowrap !important; padding: 8px 14px !important; min-height: 40px !important; }
+          /* Hero：標題、按鈕、統計不要被切 */
+          .m-hero { grid-template-columns: 1fr !important; padding: 18px 16px 8px !important; gap: 0 !important; overflow: visible !important; }
+          .m-hero h1 { font-size: 32px !important; line-height: 1.25 !important; white-space: normal !important; overflow-wrap: break-word !important; }
           .m-hero p { font-size: 15px !important; line-height: 1.7 !important; max-width: none !important; }
-          .m-hero-stats { grid-template-columns: 1fr 1fr 1fr !important; max-width: none !important; }
-          .m-hero-visual { order: -1 !important; margin: 0 auto !important; transform: scale(0.78) !important; transform-origin: top center !important; margin-bottom: -70px !important; max-width: 100% !important; }
+          .m-hero-btns { flex-wrap: wrap !important; gap: 10px !important; }
+          .m-hero-btns button, .m-hero-btns a { flex: 1 1 140px !important; white-space: nowrap !important; }
+          .m-hero-stats { grid-template-columns: 1fr 1fr 1fr !important; max-width: none !important; gap: 8px !important; }
+          .m-hero-stats > div { padding: 8px 4px !important; min-width: 0 !important; }
+          .m-hero-stats > div > div:first-child { font-size: 26px !important; }
+          .m-hero-stats > div > div:last-child { font-size: 12px !important; white-space: nowrap !important; }
+          /* 太極圖：置中、不要被切、下面留空不要疊到下一區 */
+          .m-hero-visual { order: -1 !important; margin: 0 auto !important; transform: scale(0.76) !important; transform-origin: top center !important; margin-bottom: -80px !important; max-width: 100% !important; display: block !important; }
           .m-section { padding-left: 16px !important; padding-right: 16px !important; }
           .m-about-grid { grid-template-columns: 1fr !important; }
           .m-terms { grid-template-columns: repeat(4, 1fr) !important; }
@@ -336,20 +406,21 @@ export function App(){
           .m-hex-list button { min-height: 54px !important; font-size: 15px !important; }
           .m-detail { padding: 14px !important; width: 100% !important; }
           .m-detail h2 { font-size: 22px !important; white-space: normal !important; }
+          .m-pill { flex-wrap: wrap !important; white-space: normal !important; text-align: center !important; }
           button { min-height: 44px !important; }
         }
         @media (max-width: 420px) {
-          .m-hero h1 { font-size: 32px !important; }
-          .m-hero-visual { transform: scale(0.68) !important; margin-bottom: -110px !important; }
+          .m-hero h1 { font-size: 30px !important; }
+          .m-hero-visual { transform: scale(0.66) !important; margin-bottom: -120px !important; }
           .m-terms { grid-template-columns: repeat(3, 1fr) !important; }
           .m-header nav a { font-size: 12px !important; }
         }
       `}</style>
       {/* 頂部導覽 - 跟截圖一樣 */}
       <header className="m-header" style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"14px 28px",borderBottom:"1px solid #e6d9b8",position:"sticky",top:0,background:"#f6ecd8",zIndex:10}}>
-        <div style={{display:"flex",gap:12,alignItems:"center"}}>
+        <div className="m-header-top" style={{display:"flex",gap:12,alignItems:"center"}}>
           <div style={{width:44,height:44,background:"#a83226",color:"#fff",display:"flex",alignItems:"center",justifyContent:"center",fontSize:26,borderRadius:6}}>易</div>
-          <div><div style={{fontSize:12,letterSpacing:3,color:"#8a8a7a"}}>YI JING · 六十四卦</div><div style={{fontSize:20,fontWeight:800}}>易經古籍 · 互動讀本</div></div>
+          <div><div className="m-header-sub" style={{fontSize:12,letterSpacing:3,color:"#8a8a7a"}}>YI JING · 六十四卦</div><div className="m-header-title" style={{fontSize:20,fontWeight:800}}>易經古籍 · 互動讀本</div></div>
         </div>
         <nav style={{display:"flex",gap:22,fontSize:16,alignItems:"center"}}>
           <a href="#today" style={{color:"#1e3a2f",textDecoration:"none"}}>今日</a>
@@ -367,7 +438,7 @@ export function App(){
           <h1 style={{fontSize:84,lineHeight:1.05,margin:"14px 0",fontWeight:900}}>易經 · 六十四卦</h1>
           <h2 style={{fontSize:26,margin:"0 0 16px"}}>乾坤始，變化生 ── 一頁讀懂六十四卦</h2>
           <p style={{fontSize:17,lineHeight:1.8,color:"#5a5a4a",maxWidth:560}}>從一個陰爻、一道陽爻開始，看天地如何交錯、人生如何轉折。這是一本可以翻閱、可以篩選、可以起卦的古籍讀本。</p>
-          <div style={{display:"flex",gap:12,marginTop:22}}>
+          <div className="m-hero-btns" style={{display:"flex",gap:12,marginTop:22}}>
             <button onClick={()=>document.getElementById("hexagrams")?.scrollIntoView({behavior:"smooth"})} style={{background:"#1e3a2f",color:"#fff",border:"none",padding:"14px 24px",borderRadius:999,fontSize:17,cursor:"pointer"}}>開始讀卦 →</button>
             <button onClick={coinDivination} style={{background:"#a83226",color:"#fff",border:"none",padding:"14px 24px",borderRadius:999,fontSize:17,cursor:"pointer"}}>✦ 擲筊 · 起卦</button>
           </div>
@@ -417,13 +488,13 @@ export function App(){
             <Info label="年干支" value={gz.year}/>
             <Info label="月干支" value={gz.month}/>
             <Info label="日干支" value={gz.day}/>
-            <Info label="節氣" value={term}/>
+            <Info label="節氣" value={`${term} · 國曆 ${termStartText}`}/>
           </div>
           {showTerms && <div style={{marginTop:12,background:"#fffdf5",border:"1px solid #e6d9b8",borderRadius:14,padding:14}}>
             <div style={{fontSize:15,fontWeight:700}}>什麼是二十四節氣？</div>
-            <p style={{fontSize:13,lineHeight:1.8,color:"#555",margin:"6px 0 12px"}}>二十四節氣是古人看太陽位置定出來的曆法，把一年分成 24 段，每段約 15 天。它不只告訴你冷熱，更告訴你什麼時候該播種、收穫、進補、休息。點下面任一個節氣，就可以看到它的簡短解釋。現在查詢的日期（{queryDate}）所在的節氣是 <b style={{color:"#a83226"}}>{term}</b>。</p>
-            <div className="m-terms" style={{display:"grid",gridTemplateColumns:"repeat(6,1fr)",gap:8}}>{SOLAR_TERMS.map((tt)=><button key={tt} onClick={()=>setSelectedTerm(tt===selectedTerm?null:tt)} style={{padding:"10px 6px",borderRadius:10,border:selectedTerm===tt?"2px solid #a83226":term===tt?"2px solid #1e3a2f":"1px solid #e6d9b8",background:selectedTerm===tt?"#fff3e8":term===tt?"#1e3a2f":"#fff",color:selectedTerm===tt?"#a83226":term===tt?"#fff":"#1e3a2f",cursor:"pointer",fontSize:14,fontWeight:selectedTerm===tt||term===tt?700:400}}>{tt}{term===tt?" · 今":""}</button>)}</div>
-            {selectedTerm ? <div style={{marginTop:12,background:"#fff",border:"1px solid #e6d9b8",borderRadius:12,padding:"12px 14px",fontSize:14,lineHeight:1.8}}><b style={{fontSize:16}}>{selectedTerm}</b><br/>{TERM_INFO[selectedTerm]}</div> : <div style={{marginTop:12,fontSize:13,color:"#888"}}>點上面任一個節氣，這裡就會出現它的解釋。</div>}
+            <p style={{fontSize:13,lineHeight:1.8,color:"#555",margin:"6px 0 12px"}}>二十四節氣是古人看太陽位置定出來的曆法，把一年分成 24 段，每段約 15 天。它不只告訴你冷熱，更告訴你什麼時候該播種、收穫、進補、休息。點下面任一個節氣，就可以看到它的簡短解釋。現在查詢的日期（{queryDate}）所在的節氣是 <b style={{color:"#a83226"}}>{term}</b>，從國曆 <b style={{color:"#a83226"}}>{termStartText}</b>。</p>
+            <div className="m-terms" style={{display:"grid",gridTemplateColumns:"repeat(6,1fr)",gap:8}}>{SOLAR_TERMS.map((tt)=><button key={tt} onClick={()=>setSelectedTerm(tt===selectedTerm?null:tt)} style={{padding:"10px 6px",borderRadius:10,border:selectedTerm===tt?"2px solid #a83226":term===tt?"2px solid #1e3a2f":"1px solid #e6d9b8",background:selectedTerm===tt?"#fff3e8":term===tt?"#1e3a2f":"#fff",color:selectedTerm===tt?"#a83226":term===tt?"#fff":"#1e3a2f",cursor:"pointer",fontSize:14,fontWeight:selectedTerm===tt||term===tt?700:400}}>{tt}<br/><span style={{fontSize:11,opacity:0.75}}>{solarTermShortDate(qDate.getFullYear(), tt)} 起</span>{term===tt?" · 今":""}</button>)}</div>
+            {selectedTerm ? <div style={{marginTop:12,background:"#fff",border:"1px solid #e6d9b8",borderRadius:12,padding:"12px 14px",fontSize:14,lineHeight:1.8}}><b style={{fontSize:18}}>{selectedTerm}</b><div style={{margin:"6px 0 8px",background:"#fff3e8",border:"1px solid #e6c9a8",borderRadius:10,padding:"10px 12px",fontSize:15,fontWeight:800,color:"#a83226"}}>國曆開始：{solarTermSelectedStartText(qDate, selectedTerm)}</div>{TERM_INFO[selectedTerm]}</div> : <div style={{marginTop:12,fontSize:13,color:"#888"}}>點上面任一個節氣，這裡就會出現它的解釋。</div>}
           </div>}
         </div>
       </section>
@@ -460,14 +531,14 @@ export function App(){
             {filtered.map((h)=>{
               const i = HEX.findIndex((x)=>x.full===h.full);
               return (
-              <button key={h.full} onClick={()=>{setSelected(i); setChanging([]); setLastChange(null);}} style={{padding:12,borderRadius:14,border:selected===i?"2px solid #a83226":"1px solid #eee",background:selected===i?"#fff3e8":"#fff",cursor:"pointer",textAlign:"left"}}>
+              <button key={h.full} onClick={()=>{setSelected(i); setChanging([]); setLastChange(null); setTimeout(()=>{ document.getElementById("hex-detail")?.scrollIntoView({behavior:"smooth",block:"start"}); }, 50);}} style={{padding:12,borderRadius:14,border:selected===i?"2px solid #a83226":"1px solid #eee",background:selected===i?"#fff3e8":"#fff",cursor:"pointer",textAlign:"left"}}>
                 <div style={{fontSize:11,color:"#999"}}>第{i+1}卦</div><div style={{fontSize:20,fontWeight:800}}>{h.name}</div><div style={{fontSize:12,color:"#666"}}>{h.full}</div><div style={{fontSize:11,color:"#999"}}>{h.upper}上 · {h.lower}下</div>
               </button>
               );
             })}
           </div>
         </section>
-        <section className="m-detail" style={{background:"#fff",borderRadius:20,padding:18}}>
+        <section id="hex-detail" className="m-detail" style={{background:"#fff",borderRadius:20,padding:18}}>
           <h3 style={{fontSize:22}}>卦詳解 · 第{selected+1}卦 {cur.full}</h3>
           {lastChange && lastChange.toIdx===selected && <div style={{background:"#fff3e8",border:"2px solid #a83226",borderRadius:14,padding:"14px 16px",marginBottom:12}}>
             <div style={{fontWeight:700,fontSize:15}}>變卦詳解 · 由「{lastChange.from}」變成「{cur.full}」</div>
@@ -532,7 +603,11 @@ export function App(){
         </section>
       </div>
 
-      <section className="m-section" style={{maxWidth:1180,margin:"0 auto",padding:"0 40px 40px"}}>
+      <div style={{maxWidth:1180,margin:"0 auto",padding:"0 40px 24px",textAlign:"center"}}>
+            <button onClick={()=>{ document.getElementById("hexagrams")?.scrollIntoView({behavior:"smooth"}); }} style={{padding:"14px 28px",borderRadius:999,border:"1px solid #a83226",background:"#fff",color:"#a83226",fontSize:16,fontWeight:700,cursor:"pointer",width:"100%",maxWidth:360}}>↑ 回到「六十四卦列表」</button>
+            <div style={{fontSize:13,color:"#888",marginTop:8}}>看完這一卦，點這裡回到上面選下一卦</div>
+          </div>
+          <section className="m-section" style={{maxWidth:1180,margin:"0 auto",padding:"0 40px 40px"}}>
         <div style={{background:"#fff",borderRadius:20,padding:18}}>
           <h3>每日占卜紀錄（{records.length} 筆）</h3>
           {records.length===0? <p style={{color:"#888"}}>尚未儲存紀錄，按上方「儲存今日占卜」即可保存。</p> : records.map((r:any,i:number)=>(<div key={i} style={{display:"flex",justifyContent:"space-between",borderBottom:"1px solid #eee",padding:"8px 0",fontSize:14}}><span>{r.date} · {r.name} {r.hex}</span><span style={{color:"#666"}}>{r.ganzhi} · {r.lunar}</span></div>))}

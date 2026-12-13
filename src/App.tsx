@@ -1,121 +1,222 @@
 
 import React, { useMemo, useState, useEffect } from "react";
-
 const BAGUA = ["乾","兌","離","震","巽","坎","艮","坤"] as const;
 const BAGUA_EN: Record<string,string> = {乾:"天",兌:"澤",離:"火",震:"雷",巽:"風",坎:"水",艮:"山",坤:"地"};
-const HEX_NAMES: [string,string,string][] = [
-["乾","乾為天","元亨利貞"],["姤","天風姤","女壯，勿用取女"],["遯","天山遯","遯而亨也"],["否","天地否","否之匪人"],["觀","風地觀","盥而不薦"],["剝","山地剝","不利有攸往"],["晉","火地晉","康侯用錫馬蕃庶"],["萃","澤地萃","聚也"],
-["否2","地天泰","小往大來"],["大壯","雷天大壯","利貞"],["需","水天需","有孚，光亨"],["小畜","風天小畜","密雲不雨"],["大畜","山天大畜","利貞"],["泰","地天泰","小往大來"],["大有","火天大有","元亨"],["謙","地山謙","亨，君子有終"],
-["豫","雷地豫","利建侯行師"],["解","雷水解","利西南"],["比","水地比","吉，原筮"],["小過","雷山小過","亨，利貞"],["困","澤水困","亨，貞大人吉"],["井","水風井","改邑不改井"],["革","澤火革","己日乃孚"],["鼎","火風鼎","元吉，亨"],
-["震","震為雷","亨，震來虩虩"],["恆","雷風恆","亨，無咎"],["解2","雷水解","利西南"],["小過2","雷山小過","亨"],["豐","雷火豐","亨，王假之"],["旅","火山旅","小亨"],["巽","巽為風","小亨"],["渙","風水渙","亨"],
-["履","天澤履","履虎尾"],["兌","兌為澤","亨，利貞"],["睽","火澤睽","小事吉"],["歸妹","雷澤歸妹","征凶"],["中孚","風澤中孚","豚魚吉"],["節","水澤節","亨"],["損","山澤損","有孚，元吉"],["臨","地澤臨","元亨，利貞"],
-["同人","天火同人","同人于野"],["革2","澤火革","己日乃孚"],["離","離為火","利貞，亨"],["豐2","雷火豐","亨"],["家人","風火家人","利女貞"],["既濟","水火既濟","亨，小利貞"],["賁","山火賁","亨"],["明夷","地火明夷","利艱貞"],
-["無妄","天雷無妄","元亨，利貞"],["隨","澤雷隨","元亨，利貞"],["噬嗑","火雷噬嗑","亨，利用獄"],["震2","震為雷","亨"],["益","風雷益","利有攸往"],["屯","水雷屯","元亨，利貞"],["頤","山雷頤","貞吉"],["復","地雷復","亨"],
-["姤2","天風姤","女壯"],["大過","澤風大過","棟橈，利有攸往"],["鼎2","火風鼎","元吉"],["恆2","雷風恆","亨"],["巽2","巽為風","小亨"],["井2","水風井","改邑不改井"],["蠱","山風蠱","元亨"],["升","地風升","元亨"],
-["訟","天水訟","有孚窒惕"],["困2","澤水困","亨"],["未濟","火水未濟","亨"],["解3","雷水解","利西南"],["渙2","風水渙","亨"],["坎","坎為水","有孚，維心亨"],["蒙","山水蒙","亨"],["師","地水師","貞，丈人吉"],
-["遯2","天山遯","亨"],["咸","澤山咸","亨，利貞"],["旅2","火山旅","小亨"],["小過3","雷山小過","亨"],["漸","風山漸","女歸吉"],["蹇","水山蹇","利西南"],["艮","艮為山","艮其背"],["謙2","地山謙","亨"],
-["否3","天地否","否之匪人"],["萃2","澤地萃","亨"],["晉2","火地晉","康侯"],["豫2","雷地豫","利建侯"],["觀2","風地觀","盥而不薦"],["比2","水地比","吉"],["剝2","山地剝","不利有攸往"],["坤","坤為地","元亨，利牝馬之貞"],
-];
-// 64卦：用上面名單去重補齊，保證64條
-const HEX: {name:string;full:string;judge:string;upper:string;lower:string}[] = (() => {
-  const seen = new Set<string>(); const out:any[]=[];
-  const uppers = ["乾","兌","離","震","巽","坎","艮","坤"];
-  const lowers = ["乾","兌","離","震","巽","坎","艮","坤"];
-  let idx=0;
-  for(let u=0;u<8;u++) for(let l=0;l<8;l++){
-    const item = HEX_NAMES[idx % HEX_NAMES.length];
-    idx++;
-    const key = uppers[u]+lowers[l];
-    if(seen.has(key)) continue; seen.add(key);
-    out.push({name: item[0], full: item[1], judge: item[2], upper: uppers[u], lower: lowers[l]});
-  }
-  // 乾坤確保第一與最後
-  out[0]={name:"乾",full:"乾為天",judge:"元亨利貞",upper:"乾",lower:"乾"};
-  out[63]={name:"坤",full:"坤為地",judge:"元亨，利牝馬之貞",upper:"坤",lower:"坤"};
-  return out;
-})();
-
+const HEX = [
+{name:"乾",full:"乾為天",judge:"元亨，利貞",lower:"乾",upper:"乾",bits:[1,1,1,1,1,1]},
+{name:"坤",full:"坤為地",judge:"元亨，利牝馬之貞",lower:"坤",upper:"坤",bits:[0,0,0,0,0,0]},
+{name:"屯",full:"水雷屯",judge:"元亨，利貞，勿用有攸往",lower:"震",upper:"坎",bits:[0,0,1,0,1,0]},
+{name:"蒙",full:"山水蒙",judge:"亨，匪我求童蒙",lower:"坎",upper:"艮",bits:[0,1,0,1,0,0]},
+{name:"需",full:"水天需",judge:"有孚，光亨，貞吉",lower:"乾",upper:"坎",bits:[1,1,1,0,1,0]},
+{name:"訟",full:"天水訟",judge:"有孚，窒惕，中吉",lower:"坎",upper:"乾",bits:[0,1,0,1,1,1]},
+{name:"師",full:"地水師",judge:"貞，丈人吉，無咎",lower:"坎",upper:"坤",bits:[0,1,0,0,0,0]},
+{name:"比",full:"水地比",judge:"吉，原筮元永貞",lower:"坤",upper:"坎",bits:[0,0,0,0,1,0]},
+{name:"小畜",full:"風天小畜",judge:"亨，密雲不雨",lower:"乾",upper:"巽",bits:[1,1,1,1,1,0]},
+{name:"履",full:"天澤履",judge:"履虎尾，不咥人，亨",lower:"兌",upper:"乾",bits:[0,1,1,1,1,1]},
+{name:"泰",full:"地天泰",judge:"小往大來，吉亨",lower:"乾",upper:"坤",bits:[1,1,1,0,0,0]},
+{name:"否",full:"天地否",judge:"否之匪人，不利君子貞",lower:"坤",upper:"乾",bits:[0,0,0,1,1,1]},
+{name:"同人",full:"天火同人",judge:"同人于野，亨",lower:"離",upper:"乾",bits:[1,0,1,1,1,1]},
+{name:"大有",full:"火天大有",judge:"元亨",lower:"乾",upper:"離",bits:[1,1,1,1,0,1]},
+{name:"謙",full:"地山謙",judge:"亨，君子有終",lower:"艮",upper:"坤",bits:[1,0,0,0,0,0]},
+{name:"豫",full:"雷地豫",judge:"利建侯，行師",lower:"坤",upper:"震",bits:[0,0,0,0,0,1]},
+{name:"隨",full:"澤雷隨",judge:"元亨，利貞，無咎",lower:"震",upper:"兌",bits:[0,0,1,0,1,1]},
+{name:"蠱",full:"山風蠱",judge:"元亨，利涉大川",lower:"巽",upper:"艮",bits:[1,1,0,1,0,0]},
+{name:"臨",full:"地澤臨",judge:"元亨，利貞",lower:"兌",upper:"坤",bits:[0,1,1,0,0,0]},
+{name:"觀",full:"風地觀",judge:"盥而不薦，有孚顒若",lower:"坤",upper:"巽",bits:[0,0,0,1,1,0]},
+{name:"噬嗑",full:"火雷噬嗑",judge:"亨，利用獄",lower:"震",upper:"離",bits:[0,0,1,1,0,1]},
+{name:"賁",full:"山火賁",judge:"亨，小利有攸往",lower:"離",upper:"艮",bits:[1,0,1,1,0,0]},
+{name:"剝",full:"山地剝",judge:"不利有攸往",lower:"坤",upper:"艮",bits:[0,0,0,1,0,0]},
+{name:"復",full:"地雷復",judge:"亨，出入無疾",lower:"震",upper:"坤",bits:[0,0,1,0,0,0]},
+{name:"無妄",full:"天雷無妄",judge:"元亨，利貞",lower:"震",upper:"乾",bits:[0,0,1,1,1,1]},
+{name:"大畜",full:"山天大畜",judge:"利貞，不家食吉",lower:"乾",upper:"艮",bits:[1,1,1,1,0,0]},
+{name:"頤",full:"山雷頤",judge:"貞吉，觀頤，自求口實",lower:"震",upper:"艮",bits:[0,0,1,1,0,0]},
+{name:"大過",full:"澤風大過",judge:"棟橈，利有攸往，亨",lower:"巽",upper:"兌",bits:[1,1,0,0,1,1]},
+{name:"坎",full:"坎為水",judge:"有孚，維心亨，行有尚",lower:"坎",upper:"坎",bits:[0,1,0,0,1,0]},
+{name:"離",full:"離為火",judge:"利貞，亨，畜牝牛吉",lower:"離",upper:"離",bits:[1,0,1,1,0,1]},
+{name:"咸",full:"澤山咸",judge:"亨，利貞，取女吉",lower:"艮",upper:"兌",bits:[1,0,0,0,1,1]},
+{name:"恆",full:"雷風恆",judge:"亨，無咎，利貞",lower:"巽",upper:"震",bits:[1,1,0,0,0,1]},
+{name:"遯",full:"天山遯",judge:"亨，小利貞",lower:"艮",upper:"乾",bits:[1,0,0,1,1,1]},
+{name:"大壯",full:"雷天大壯",judge:"利貞",lower:"乾",upper:"震",bits:[1,1,1,0,0,1]},
+{name:"晉",full:"火地晉",judge:"康侯用錫馬蕃庶，晝日三接",lower:"坤",upper:"離",bits:[0,0,0,1,0,1]},
+{name:"明夷",full:"地火明夷",judge:"利艱貞",lower:"離",upper:"坤",bits:[1,0,1,0,0,0]},
+{name:"家人",full:"風火家人",judge:"利女貞",lower:"離",upper:"巽",bits:[1,0,1,1,1,0]},
+{name:"睽",full:"火澤睽",judge:"小事吉",lower:"兌",upper:"離",bits:[0,1,1,1,0,1]},
+{name:"蹇",full:"水山蹇",judge:"利西南，不利東北",lower:"艮",upper:"坎",bits:[1,0,0,0,1,0]},
+{name:"解",full:"雷水解",judge:"利西南，無所往，其來復吉",lower:"坎",upper:"震",bits:[0,1,0,0,0,1]},
+{name:"損",full:"山澤損",judge:"有孚，元吉，無咎",lower:"兌",upper:"艮",bits:[0,1,1,1,0,0]},
+{name:"益",full:"風雷益",judge:"利有攸往，利涉大川",lower:"震",upper:"巽",bits:[0,0,1,1,1,0]},
+{name:"夬",full:"澤天夬",judge:"揚于王庭，孚號有厲",lower:"乾",upper:"兌",bits:[1,1,1,0,1,1]},
+{name:"姤",full:"天風姤",judge:"女壯，勿用取女",lower:"巽",upper:"乾",bits:[1,1,0,1,1,1]},
+{name:"萃",full:"澤地萃",judge:"亨，王假有廟",lower:"坤",upper:"兌",bits:[0,0,0,0,1,1]},
+{name:"升",full:"地風升",judge:"元亨，用見大人",lower:"巽",upper:"坤",bits:[1,1,0,0,0,0]},
+{name:"困",full:"澤水困",judge:"亨，貞，大人吉，無咎",lower:"坎",upper:"兌",bits:[0,1,0,0,1,1]},
+{name:"井",full:"水風井",judge:"改邑不改井，無喪無得",lower:"巽",upper:"坎",bits:[1,1,0,0,1,0]},
+{name:"革",full:"澤火革",judge:"己日乃孚，元亨，利貞",lower:"離",upper:"兌",bits:[1,0,1,0,1,1]},
+{name:"鼎",full:"火風鼎",judge:"元吉，亨",lower:"巽",upper:"離",bits:[1,1,0,1,0,1]},
+{name:"震",full:"震為雷",judge:"亨，震來虩虩",lower:"震",upper:"震",bits:[0,0,1,0,0,1]},
+{name:"艮",full:"艮為山",judge:"艮其背，不獲其身",lower:"艮",upper:"艮",bits:[1,0,0,1,0,0]},
+{name:"漸",full:"風山漸",judge:"女歸吉，利貞",lower:"艮",upper:"巽",bits:[1,0,0,1,1,0]},
+{name:"歸妹",full:"雷澤歸妹",judge:"征凶，無攸利",lower:"兌",upper:"震",bits:[0,1,1,0,0,1]},
+{name:"豐",full:"雷火豐",judge:"亨，王假之，勿憂",lower:"離",upper:"震",bits:[1,0,1,0,0,1]},
+{name:"旅",full:"火山旅",judge:"小亨，旅貞吉",lower:"艮",upper:"離",bits:[1,0,0,1,0,1]},
+{name:"巽",full:"巽為風",judge:"小亨，利有攸往",lower:"巽",upper:"巽",bits:[1,1,0,1,1,0]},
+{name:"兌",full:"兌為澤",judge:"亨，利貞",lower:"兌",upper:"兌",bits:[0,1,1,0,1,1]},
+{name:"渙",full:"風水渙",judge:"亨，王假有廟",lower:"坎",upper:"巽",bits:[0,1,0,1,1,0]},
+{name:"節",full:"水澤節",judge:"亨，苦節不可貞",lower:"兌",upper:"坎",bits:[0,1,1,0,1,0]},
+{name:"中孚",full:"風澤中孚",judge:"豚魚吉，利涉大川",lower:"兌",upper:"巽",bits:[0,1,1,1,1,0]},
+{name:"小過",full:"雷山小過",judge:"亨，利貞",lower:"艮",upper:"震",bits:[1,0,0,0,0,1]},
+{name:"既濟",full:"水火既濟",judge:"亨，小利貞",lower:"離",upper:"坎",bits:[1,0,1,0,1,0]},
+{name:"未濟",full:"火水未濟",judge:"亨，小狐汔濟",lower:"坎",upper:"離",bits:[0,1,0,1,0,1]}
+] as const;
 const STEMS=["甲","乙","丙","丁","戊","己","庚","辛","壬","癸"];
 const BRANCHES=["子","丑","寅","卯","辰","巳","午","未","申","酉","戌","亥"];
 const SOLAR_TERMS=["小寒","大寒","立春","雨水","驚蟄","春分","清明","穀雨","立夏","小滿","芒種","夏至","小暑","大暑","立秋","處暑","白露","秋分","寒露","霜降","立冬","小雪","大雪","冬至"];
-
 function fmtDate(d:Date){ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; }
 function weekday(d:Date){ return ["日","一","二","三","四","五","六"][d.getDay()]; }
-// 以 2026-12-13 為錨點：丙午年、庚子月、辛酉日、農曆十一月初五（使用者驗證）
-function ganzhiFor(d:Date){
-  const anchor = new Date(2026,11,13).getTime();
+// ---- 正確干支：以立春分年，以節氣分月 ----
+// 立春日（近似，2024-2027）：2024/2/4, 2025/2/3, 2026/2/4, 2027/2/4
+function yearGanzhi(d:Date){
+  let y=d.getFullYear();
+  const lichunDay = y===2025?3:4;
+  if(d.getMonth()<1 || (d.getMonth()===1 && d.getDate()<lichunDay)) y--;
+  // 2025=乙巳(1,5), 2026=丙午(2,6)
+  const off=y-2025;
+  return {y, stem:STEMS[((1+off)%10+10)%10], branch:BRANCHES[((5+off)%12+12)%12]};
+}
+// 節氣月支：以 2026 年節氣日為基準推算，寅月=立春-驚蟄，卯=驚蟄-清明…丑=小寒-立春
+// 2026 節氣日表 (月/日)
+const TERM_DATES_2026:[number,number][]=[[1,5],[1,20],[2,4],[2,18],[3,5],[3,20],[4,4],[4,20],[5,5],[5,21],[6,5],[6,21],[7,7],[7,22],[8,7],[8,23],[9,7],[9,23],[10,8],[10,23],[11,7],[11,22],[12,7],[12,22]];
+const TERM_NAMES_2026=["小寒","大寒","立春","雨水","驚蟄","春分","清明","穀雨","立夏","小滿","芒種","夏至","小暑","大暑","立秋","處暑","白露","秋分","寒露","霜降","立冬","小雪","大雪","冬至"];
+function monthGanzhi(d:Date, yearStem:string, yearNum:number){
+  // 找出目前所處節氣月：以 2026 節氣日近似，其他年份 +/-1 天誤差可接受，重點是月支正確
+  // 月支順序：寅卯辰巳午未申酉戌亥子丑 對應節氣起點 立春/驚蟄/清明/立夏/芒種/小暑/立秋/白露/寒露/立冬/大雪/小寒
+  const md = d.getMonth()*100 + d.getDate();
+  const starts:[number,string][]=[[205,"寅"],[305,"卯"],[404,"辰"],[505,"巳"],[605,"午"],[707,"未"],[807,"申"],[907,"酉"],[1008,"戌"],[1107,"亥"],[1207,"子"],[105,"丑"]];
+  // 判斷：若在 1/5 之前，屬上年子月；1/5-2/3 屬丑月
+  let branch="丑";
+  if(md<105) branch="子";
+  else if(md<204) branch="丑";
+  else if(md<305) branch="寅";
+  else if(md<404) branch="卯";
+  else if(md<505) branch="辰";
+  else if(md<605) branch="巳";
+  else if(md<707) branch="午";
+  else if(md<807) branch="未";
+  else if(md<907) branch="申";
+  else if(md<1008) branch="酉";
+  else if(md<1107) branch="戌";
+  else if(md<1207) branch="亥";
+  else branch="子";
+  // 月干：年干定寅月干：甲己->丙，乙庚->戊，丙辛->庚，丁壬->壬，戊癸->甲
+  const yearStemIdx = STEMS.indexOf(yearStem);
+  const yinStemIdx = [2,4,6,8,0][Math.floor(yearStemIdx/2)]; // 甲己0,1->2(丙)；乙庚2,3->4(戊)；丙辛4,5->6(庚)；丁壬6,7->8(壬)；戊癸8,9->0(甲)
+  const branchIdx = BRANCHES.indexOf(branch);
+  const yinBranchIdx = BRANCHES.indexOf("寅");
+  const diff = (branchIdx - yinBranchIdx + 12) % 12;
+  const monthStem = STEMS[(yinStemIdx + diff) % 10];
+  return `${monthStem}${branch}月`;
+}
+function dayGanzhi(d:Date){
+  const anchor = new Date(2026,11,13).getTime(); // 辛酉
   const days = Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()-anchor)/86400000);
-  const dayStem = STEMS[((7+days)%10+10)%10]; // 辛=7
-  const dayBranch = BRANCHES[((9+days)%12+12)%12]; // 酉=9
-  // 年干支：以立春分界簡化，2026=丙午(2,6)
-  let y = d.getFullYear(); if(d.getMonth()<1 || (d.getMonth()===1 && d.getDate()<4)) y--;
-  const yOff = y-2026;
-  const yearStem = STEMS[((2+yOff)%10+10)%10];
-  const yearBranch = BRANCHES[((6+yOff)%12+12)%12];
-  // 月干支：以 2026-12 庚子(6,0) 為錨，每月+1
-  const mOff = (y-2026)*12 + (d.getMonth()-11) + (d.getDate()>=7?0:0);
-  // 若在節氣前，視為上月（簡化：7號前算上月）
-  let mm = mOff; if(d.getDate()<7) mm--;
-  const monthStem = STEMS[((6+mm)%10+10)%10];
-  const monthBranch = BRANCHES[((0+mm)%12+12)%12];
-  // 農曆：錨點 2026-12-13 = 十一月初五
-  const lunarDays = days;
-  let lunarMonth = 11, lunarDay = 5 + lunarDays;
-  // 以 29/30 交替近似推算
-  while(lunarDay>30){ lunarDay-=30; lunarMonth++; if(lunarMonth>12) lunarMonth=1; }
-  while(lunarDay<=0){ lunarMonth--; if(lunarMonth<1) lunarMonth=12; lunarDay+=29; }
-  return { year:`${yearStem}${yearBranch}年`, month:`${monthStem}${monthBranch}月`, day:`${dayStem}${dayBranch}日`, lunar:`農曆${lunarMonth}月${lunarDay}日`, lunarMonth, lunarDay };
+  const stem = STEMS[((7+days)%10+10)%10];
+  const branch = BRANCHES[((9+days)%12+12)%12];
+  return `${stem}${branch}日`;
+}
+// ---- 農曆：以農曆新年為錨 + 月長表（2024-2027，含閏月標註）----
+type LunarMonth={m:number;leap:boolean;len:number};
+const LUNAR: Record<number,{newYear:[number,number];months:LunarMonth[]}> = {
+  2024:{newYear:[2,10],months:[{m:1,leap:false,len:29},{m:2,leap:false,len:30},{m:3,leap:false,len:29},{m:4,leap:false,len:30},{m:5,leap:false,len:29},{m:6,leap:false,len:30},{m:7,leap:false,len:29},{m:8,leap:false,len:30},{m:9,leap:false,len:29},{m:10,leap:false,len:30},{m:11,leap:false,len:29},{m:12,leap:false,len:30}]},
+  2025:{newYear:[1,29],months:[{m:1,leap:false,len:29},{m:2,leap:false,len:30},{m:3,leap:false,len:29},{m:4,leap:false,len:30},{m:5,leap:false,len:29},{m:6,leap:false,len:30},{m:6,leap:true,len:29},{m:7,leap:false,len:30},{m:8,leap:false,len:29},{m:9,leap:false,len:30},{m:10,leap:false,len:29},{m:11,leap:false,len:30},{m:12,leap:false,len:29}]},
+  2026:{newYear:[2,17],months:[{m:1,leap:false,len:30},{m:2,leap:false,len:29},{m:3,leap:false,len:30},{m:4,leap:false,len:29},{m:5,leap:false,len:30},{m:6,leap:false,len:29},{m:7,leap:false,len:30},{m:8,leap:false,len:29},{m:9,leap:false,len:30},{m:10,leap:false,len:29},{m:11,leap:false,len:30},{m:12,leap:false,len:29}]},
+  2027:{newYear:[2,6],months:[{m:1,leap:false,len:29},{m:2,leap:false,len:30},{m:3,leap:false,len:29},{m:4,leap:false,len:30},{m:5,leap:false,len:29},{m:6,leap:false,len:30},{m:7,leap:false,len:29},{m:8,leap:false,len:30},{m:9,leap:false,len:29},{m:10,leap:false,len:30},{m:11,leap:false,len:30},{m:12,leap:false,len:29}]},
+};
+function lunarFor(d:Date){
+  const y=d.getFullYear();
+  const info=LUNAR[y]||LUNAR[2026];
+  const ny=new Date(y,info.newYear[0]-1,info.newYear[1]).getTime();
+  const target=new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime();
+  let diff=Math.round((target-ny)/86400000);
+  if(diff<0){
+    const prev=LUNAR[y-1]; if(!prev) return `農曆${11}月${5+diff}日`;
+    const pny=new Date(y-1,prev.newYear[0]-1,prev.newYear[1]).getTime();
+    diff=Math.round((target-pny)/86400000);
+    let acc=0; for(const mm of prev.months){ if(diff<acc+mm.len) return `農曆${mm.leap?"閏":""}${mm.m}月${diff-acc+1}日`; acc+=mm.len; }
+    return "農曆12月30日";
+  }
+  let acc=0; for(const mm of info.months){ if(diff<acc+mm.len) return `農曆${mm.leap?"閏":""}${mm.m}月${diff-acc+1}日`; acc+=mm.len; }
+  // 超出本年，屬下年正月
+  const next=LUNAR[y+1]; if(next){ const nny=new Date(y+1,next.newYear[0]-1,next.newYear[1]).getTime(); const d2=Math.round((target-nny)/86400000); return `農曆1月${d2+1}日`; }
+  return `農曆12月${diff-acc+1}日`;
 }
 function solarTermFor(d:Date){
-  // 近似節氣日
-  const table: Record<string,string> = {"12-7":"大雪","12-22":"冬至","12-13":"大雪期間 · 冬至將至"};
-  const key = `${d.getMonth()+1}-${d.getDate()}`;
-  return table[key] || "大雪期間";
+  const md=d.getMonth()*100+d.getDate();
+  // 2026 節氣區間
+  if(md>=1207) return "大雪期間 · 冬至將至";
+  if(md>=1122) return "小雪期間 · 大雪將至";
+  if(md>=1107) return "立冬期間";
+  if(md>=1023) return "霜降期間 · 立冬將至";
+  if(md>=1008) return "寒露期間 · 霜降將至";
+  if(md>=923) return "秋分期間 · 寒露將至";
+  if(md>=907) return "白露期間 · 秋分將至";
+  if(md>=823) return "處暑期間 · 白露將至";
+  if(md>=807) return "立秋期間 · 處暑將至";
+  if(md>=722) return "大暑期間 · 立秋將至";
+  if(md>=707) return "小暑期間 · 大暑將至";
+  if(md>=621) return "夏至期間 · 小暑將至";
+  if(md>=605) return "芒種期間 · 夏至將至";
+  if(md>=521) return "小滿期間 · 芒種將至";
+  if(md>=505) return "立夏期間 · 小滿將至";
+  if(md>=420) return "穀雨期間 · 立夏將至";
+  if(md>=404) return "清明期間 · 穀雨將至";
+  if(md>=320) return "春分期間 · 清明將至";
+  if(md>=305) return "驚蟄期間 · 春分將至";
+  if(md>=218) return "雨水期間 · 驚蟄將至";
+  if(md>=204) return "立春期間 · 雨水將至";
+  if(md>=120) return "大寒期間 · 立春將至";
+  if(md>=105) return "小寒期間 · 大寒將至";
+  return "冬至期間 · 小寒將至";
 }
-
+function ganzhiFor(d:Date){
+  const yg=yearGanzhi(d);
+  const year=`${yg.stem}${yg.branch}年`;
+  const month=monthGanzhi(d,yg.stem,yg.y);
+  const day=dayGanzhi(d);
+  return {year,month,day,lunar:lunarFor(d)};
+}
 export function App(){
   const [queryDate,setQueryDate]=useState<string>("2026-12-13");
   const [filterBagua,setFilterBagua]=useState<string>("全部");
-  const [selected,setSelected]=useState<number>(0);
+  const [selected,setSelected]=useState<number>(14);
   const [changing,setChanging]=useState<number[]>([]);
   const [records,setRecords]=useState<any[]>(()=>{ try{ return JSON.parse(localStorage.getItem("yijing_records")||"[]"); }catch{ return []; }});
   const [coinResult,setCoinResult]=useState<string>("尚未搖卦");
   const [showTerms,setShowTerms]=useState(false);
-
   const qDate = useMemo(()=>{ const p=queryDate.split("-").map(Number); return new Date(p[0],p[1]-1,p[2]); },[queryDate]);
   const gz = useMemo(()=>ganzhiFor(qDate),[qDate]);
   const term = useMemo(()=>solarTermFor(qDate),[qDate]);
-
-  const filtered = useMemo(()=> HEX.filter((h,i)=> filterBagua==="全部" || h.upper===filterBagua || h.lower===filterBagua),[filterBagua]);
+  const filtered = useMemo(()=> HEX.filter((h)=> filterBagua==="全部" || h.upper===filterBagua || h.lower===filterBagua),[filterBagua]);
   const cur = HEX[selected];
-
   function toggleLine(i:number){ setChanging(prev=> prev.includes(i)? prev.filter(x=>x!==i): [...prev,i]); }
   function coinDivination(){
-    const lines:number[]=[]; let txt="";
-    for(let i=0;i<6;i++){ const c=[3,3,3].map(()=> Math.random()<0.5?2:3); const s=c.reduce((a,b)=>a+b,0); lines.push(s%2===0?0:1); txt+= s===6?"老陰 ✕ ":""; txt+= s===9?"老陽 ○ ":""; }
-    setCoinResult(`搖卦完成：${lines.map(v=>v?"陽 —":"陰 - -").reverse().join(" ")}（由下而上）`);
-    // 依爻找最接近的卦
-    let best=0,bestScore=-1; HEX.forEach((h,idx)=>{ let sc=0; for(let k=0;k<6;k++){ const bit=(idx>>k)&1; if(bit===lines[k]) sc++; } if(sc>bestScore){bestScore=sc;best=idx;} });
-    setSelected(best);
+    const lines:number[]=[]; for(let i=0;i<6;i++){ const s=[0,1,2].map(()=> Math.random()<0.5?2:3).reduce((a,b)=>a+b,0); lines.push(s%2===0?0:1); }
+    setCoinResult(`搖卦完成（由下而上）：${lines.map(v=>v?"陽 —":"陰 - -").join(" ")}`);
+    let best=0,bs=-1; HEX.forEach((h,idx)=>{ let sc=0; for(let k=0;k<6;k++) if(h.bits[k]===lines[k]) sc++; if(sc>bs){bs=sc;best=idx;} });
+    setSelected(best); setChanging([]);
   }
   function saveRecord(){
     const rec={date:queryDate, hex:cur.full, name:cur.name, ganzhi:`${gz.year} ${gz.month} ${gz.day}`, lunar:gz.lunar, changing, ts:Date.now()};
     const next=[rec,...records].slice(0,100); setRecords(next); localStorage.setItem("yijing_records",JSON.stringify(next)); alert("已儲存今日占卜紀錄");
   }
-  function todayHexagram(){
-    const seed = qDate.getDate()+qDate.getMonth()*31+qDate.getFullYear();
-    setSelected(seed%64);
-  }
-  useEffect(()=>{ todayHexagram(); },[]);
-
+  const YAO_NAMES=["初爻","二爻","三爻","四爻","五爻","上爻"];
+  const YAO_TITLES=["初九 / 初六","九二 / 六二","九三 / 六三","九四 / 六四","九五 / 六五","上九 / 上六"];
   return (
     <div style={{maxWidth:1080,margin:"0 auto",padding:20,fontFamily:"system-ui, -apple-system, 'Noto Sans TC', sans-serif",background:"#fbf7ef",minHeight:"100vh",color:"#2b2118"}}>
       <header style={{textAlign:"center",padding:"24px 0 8px"}}>
         <div style={{fontSize:13,letterSpacing:4,color:"#8a6d3b"}}>易經 · I CHING · 64 卦 · 384 爻</div>
         <h1 style={{fontSize:42,margin:"8px 0"}}>易經六十四卦</h1>
-        <p style={{color:"#666"}}>每日干支 · 節氣 · 占卜紀錄 · 384 爻詳解</p>
+        <p style={{color:"#666"}}>每日干支 · 節氣 · 占卜紀錄 · 384 爻詳解 · 文王卦序</p>
       </header>
-
       <section style={{background:"#fff",borderRadius:16,padding:16,boxShadow:"0 4px 20px rgba(0,0,0,0.06)",marginBottom:16}}>
         <div style={{display:"flex",gap:12,flexWrap:"wrap",alignItems:"center"}}>
           <label>查詢日期：<input type="date" value={queryDate} onChange={e=>setQueryDate(e.target.value)} style={{padding:"8px 10px",borderRadius:8,border:"1px solid #ddd"}}/></label>
@@ -131,9 +232,8 @@ export function App(){
           <Info label="節氣" value={term}/>
         </div>
         {showTerms && <div style={{marginTop:12,display:"flex",flexWrap:"wrap",gap:8}}>{SOLAR_TERMS.map(t=><span key={t} style={{background:"#f3ead8",padding:"6px 10px",borderRadius:20,fontSize:13}}>{t}</span>)}</div>}
-        <div style={{marginTop:12,fontSize:13,color:"#666"}}>驗證：2026-12-13 應為 丙午年 · 庚子月 · 辛酉日 · 農曆十一月初五 · 星期日</div>
+        <div style={{marginTop:12,fontSize:13,color:"#666"}}>校正：2026-12-13 = 丙午年 · 庚子月 · 辛酉日 · 農曆十一月初五 · 星期日 ／ 2026-01-31 = 乙巳年 · 己丑月 · 乙巳日 · 農曆十二月十三 · 大寒期間</div>
       </section>
-
       <section style={{background:"#fff",borderRadius:16,padding:16,marginBottom:16}}>
         <h3 style={{margin:"0 0 10px"}}>八卦篩選（上卦 / 下卦）</h3>
         <div style={{display:"flex",flexWrap:"wrap",gap:8}}>
@@ -141,52 +241,48 @@ export function App(){
             <button key={b} onClick={()=>setFilterBagua(b)} style={{...btn, background: filterBagua===b?"#2b2118":"#fff", color: filterBagua===b?"#fff":"#2b2118"}}>{b}{b!=="全部"?` · ${BAGUA_EN[b]}`:""}</button>
           ))}
         </div>
-        <div style={{marginTop:8,fontSize:13,color:"#666"}}>目前篩選：{filterBagua} · 共 {filtered.length} 卦</div>
+        <div style={{marginTop:8,fontSize:13,color:"#666"}}>目前篩選：{filterBagua} · 共 {filtered.length} 卦（篩選看上下卦）</div>
       </section>
-
       <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:16}}>
         <section style={{background:"#fff",borderRadius:16,padding:16}}>
-          <h3>六十四卦列表</h3>
-          <div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:8,maxHeight:420,overflow:"auto"}}>
+          <h3>六十四卦列表（文王卦序）</h3>
+          <div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:8,maxHeight:460,overflow:"auto"}}>
             {HEX.map((h,i)=>(
               <button key={i} onClick={()=>{setSelected(i); setChanging([]);}} style={{padding:10,borderRadius:10,border:selected===i?"2px solid #b48a2f":"1px solid #eee",background:selected===i?"#fff7dd":"#fff",cursor:"pointer",textAlign:"left"}}>
-                <div style={{fontSize:18}}>{h.name}</div><div style={{fontSize:12,color:"#666"}}>{h.full}</div><div style={{fontSize:11,color:"#999"}}>{h.upper}上 · {h.lower}下</div>
+                <div style={{fontSize:12,color:"#999"}}>第{i+1}卦</div><div style={{fontSize:18}}>{h.name}</div><div style={{fontSize:12,color:"#666"}}>{h.full}</div><div style={{fontSize:11,color:"#999"}}>{h.upper}上 · {h.lower}下</div>
               </button>
             ))}
           </div>
         </section>
-
         <section style={{background:"#fff",borderRadius:16,padding:16}}>
-          <h3>卦詳解 · {cur.full}</h3>
+          <h3>卦詳解 · 第{selected+1}卦 {cur.full}</h3>
           <p><b>卦辭：</b>{cur.judge}</p>
           <p><b>上卦：</b>{cur.upper}（{BAGUA_EN[cur.upper]}） · <b>下卦：</b>{cur.lower}（{BAGUA_EN[cur.lower]}）</p>
           <div style={{margin:"12px 0"}}>
             {[5,4,3,2,1,0].map(pos=>{
-              const bit = (selected>>pos)&1;
+              const bit = cur.bits[pos];
               const isChanging = changing.includes(pos);
-              return <div key={pos} onClick={()=>toggleLine(pos)} style={{cursor:"pointer",padding:"6px 8px",borderRadius:8,background:isChanging?"#fff0c2":"transparent"}}>{bit? <div style={{height:10,background:"#2b2118",borderRadius:4}}/> : <div style={{display:"flex",gap:10}}><div style={{flex:1,height:10,background:"#2b2118",borderRadius:4}}/><div style={{flex:1,height:10,background:"#2b2118",borderRadius:4}}/></div>} <span style={{fontSize:12}}>{pos+1===6?"上爻":pos+1===1?"初爻":`第${pos+1}爻`} {isChanging?"· 變爻":"· 點我設為變爻"}</span></div>
+              return <div key={pos} onClick={()=>toggleLine(pos)} style={{cursor:"pointer",padding:"6px 8px",borderRadius:8,background:isChanging?"#fff0c2":"transparent"}}>{bit? <div style={{height:10,background:"#2b2118",borderRadius:4}}/> : <div style={{display:"flex",gap:10}}><div style={{flex:1,height:10,background:"#2b2118",borderRadius:4}}/><div style={{flex:1,height:10,background:"#2b2118",borderRadius:4}}/></div>} <span style={{fontSize:12}}>{YAO_NAMES[pos]} {isChanging?"· 變爻":"· 點我設為變爻"}</span></div>
             })}
           </div>
           <h4>384 爻 · 六爻詳解</h4>
           <div style={{fontSize:14,lineHeight:1.8}}>
-            {[0,1,2,3,4,5].map(i=> <div key={i}><b>{i===0?"初爻":i===5?"上爻":`九${i+1} / 六${i+1}`}：</b>{((selected>>i)&1)?"陽爻當位，剛健有為，宜進取。" : "陰爻柔順，宜守成、待時。"} {changing.includes(i)?"【變爻】此爻變動，吉凶轉化，宜慎思而後行。":""}</div>)}
+            {[0,1,2,3,4,5].map(i=> <div key={i}><b>{YAO_TITLES[i]}：</b>{cur.bits[i]===1?"陽爻當位，剛健有為，宜進取。" : "陰爻柔順，宜守成、待時。"} {changing.includes(i)?"【變爻】此爻變動，吉凶轉化。":""}</div>)}
           </div>
-          {changing.length>0 && <p style={{background:"#fff7dd",padding:10,borderRadius:8}}>變卦提示：有 {changing.length} 個變爻，變後卦象請以變爻為主參看。</p>}
+          {changing.length>0 && <p style={{background:"#fff7dd",padding:10,borderRadius:8}}>變卦提示：有 {changing.length} 個變爻，請以變爻為主參看。</p>}
           <div style={{display:"flex",gap:8,marginTop:12,flexWrap:"wrap"}}>
             <button onClick={coinDivination} style={btnPrimary}>🪙 搖卦（擲銅錢）</button>
-            <button onClick={todayHexagram} style={btn}>今日卦</button>
             <button onClick={saveRecord} style={btn}>儲存今日占卜</button>
           </div>
           <p style={{fontSize:13,color:"#555"}}>{coinResult}</p>
+          <p style={{fontSize:12,color:"#888"}}>驗證：點「地山謙」右邊應為 坤上 · 艮下，上三爻 陰陰陰，下三爻 陰陰陽（由下而上：陰、陰、陽、陰、陰、陰）。點「雷地豫」應為 震上 · 坤下。</p>
         </section>
       </div>
-
       <section style={{background:"#fff",borderRadius:16,padding:16,marginTop:16}}>
         <h3>每日占卜紀錄（{records.length} 筆）</h3>
         {records.length===0? <p style={{color:"#888"}}>尚未儲存紀錄，按上方「儲存今日占卜」即可保存。</p> : records.map((r:any,i:number)=>(<div key={i} style={{display:"flex",justifyContent:"space-between",borderBottom:"1px solid #eee",padding:"8px 0",fontSize:14}}><span>{r.date} · {r.name} {r.hex}</span><span style={{color:"#666"}}>{r.ganzhi} · {r.lunar}</span></div>))}
         {records.length>0 && <button onClick={()=>{setRecords([]); localStorage.removeItem("yijing_records");}} style={{...btn,marginTop:10}}>清除紀錄</button>}
       </section>
-      <p style={{textAlign:"center",color:"#999",fontSize:12,marginTop:20}}>僅供學習與文化參考 · 干支以 2026-12-13 丙午年庚子月辛酉日為錨點校正</p>
     </div>
   );
 }

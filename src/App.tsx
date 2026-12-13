@@ -2,71 +2,71 @@
 import React, { useMemo, useState, useEffect } from "react";
 const BAGUA = ["乾","兌","離","震","巽","坎","艮","坤"] as const;
 const HOU_TIAN = ["離","坤","兌","乾","坎","艮","震","巽"] as const;
-const TRIGRAM_BITS: Record<string,number[]> = {乾:[1,1,1],兌:[0,1,1],離:[1,0,1],震:[0,0,1],巽:[1,1,0],坎:[0,1,0],艮:[1,0,0],坤:[0,0,0]};
+const TRIGRAM_BITS: Record<string,number[]> = {乾:[1,1,1],兌:[1,1,0],離:[1,0,1],震:[1,0,0],巽:[0,1,1],坎:[0,1,0],艮:[0,0,1],坤:[0,0,0]};
 const BAGUA_EN: Record<string,string> = {乾:"天",兌:"澤",離:"火",震:"雷",巽:"風",坎:"水",艮:"山",坤:"地"};
 const HEX = [
 {name:"乾",full:"乾為天",judge:"元亨，利貞",lower:"乾",upper:"乾",bits:[1,1,1,1,1,1]},
 {name:"坤",full:"坤為地",judge:"元亨，利牝馬之貞",lower:"坤",upper:"坤",bits:[0,0,0,0,0,0]},
-{name:"屯",full:"水雷屯",judge:"元亨，利貞，勿用有攸往",lower:"震",upper:"坎",bits:[0,0,1,0,1,0]},
-{name:"蒙",full:"山水蒙",judge:"亨，匪我求童蒙",lower:"坎",upper:"艮",bits:[0,1,0,1,0,0]},
+{name:"屯",full:"水雷屯",judge:"元亨，利貞，勿用有攸往",lower:"震",upper:"坎",bits:[1,0,0,0,1,0]},
+{name:"蒙",full:"山水蒙",judge:"亨，匪我求童蒙",lower:"坎",upper:"艮",bits:[0,1,0,0,0,1]},
 {name:"需",full:"水天需",judge:"有孚，光亨，貞吉",lower:"乾",upper:"坎",bits:[1,1,1,0,1,0]},
 {name:"訟",full:"天水訟",judge:"有孚，窒惕，中吉",lower:"坎",upper:"乾",bits:[0,1,0,1,1,1]},
 {name:"師",full:"地水師",judge:"貞，丈人吉，無咎",lower:"坎",upper:"坤",bits:[0,1,0,0,0,0]},
 {name:"比",full:"水地比",judge:"吉，原筮元永貞",lower:"坤",upper:"坎",bits:[0,0,0,0,1,0]},
-{name:"小畜",full:"風天小畜",judge:"亨，密雲不雨",lower:"乾",upper:"巽",bits:[1,1,1,1,1,0]},
-{name:"履",full:"天澤履",judge:"履虎尾，不咥人，亨",lower:"兌",upper:"乾",bits:[0,1,1,1,1,1]},
+{name:"小畜",full:"風天小畜",judge:"亨，密雲不雨",lower:"乾",upper:"巽",bits:[1,1,1,0,1,1]},
+{name:"履",full:"天澤履",judge:"履虎尾，不咥人，亨",lower:"兌",upper:"乾",bits:[1,1,0,1,1,1]},
 {name:"泰",full:"地天泰",judge:"小往大來，吉亨",lower:"乾",upper:"坤",bits:[1,1,1,0,0,0]},
 {name:"否",full:"天地否",judge:"否之匪人，不利君子貞",lower:"坤",upper:"乾",bits:[0,0,0,1,1,1]},
 {name:"同人",full:"天火同人",judge:"同人于野，亨",lower:"離",upper:"乾",bits:[1,0,1,1,1,1]},
 {name:"大有",full:"火天大有",judge:"元亨",lower:"乾",upper:"離",bits:[1,1,1,1,0,1]},
-{name:"謙",full:"地山謙",judge:"亨，君子有終",lower:"艮",upper:"坤",bits:[1,0,0,0,0,0]},
-{name:"豫",full:"雷地豫",judge:"利建侯，行師",lower:"坤",upper:"震",bits:[0,0,0,0,0,1]},
-{name:"隨",full:"澤雷隨",judge:"元亨，利貞，無咎",lower:"震",upper:"兌",bits:[0,0,1,0,1,1]},
-{name:"蠱",full:"山風蠱",judge:"元亨，利涉大川",lower:"巽",upper:"艮",bits:[1,1,0,1,0,0]},
-{name:"臨",full:"地澤臨",judge:"元亨，利貞",lower:"兌",upper:"坤",bits:[0,1,1,0,0,0]},
-{name:"觀",full:"風地觀",judge:"盥而不薦，有孚顒若",lower:"坤",upper:"巽",bits:[0,0,0,1,1,0]},
-{name:"噬嗑",full:"火雷噬嗑",judge:"亨，利用獄",lower:"震",upper:"離",bits:[0,0,1,1,0,1]},
-{name:"賁",full:"山火賁",judge:"亨，小利有攸往",lower:"離",upper:"艮",bits:[1,0,1,1,0,0]},
-{name:"剝",full:"山地剝",judge:"不利有攸往",lower:"坤",upper:"艮",bits:[0,0,0,1,0,0]},
-{name:"復",full:"地雷復",judge:"亨，出入無疾",lower:"震",upper:"坤",bits:[0,0,1,0,0,0]},
-{name:"無妄",full:"天雷無妄",judge:"元亨，利貞",lower:"震",upper:"乾",bits:[0,0,1,1,1,1]},
-{name:"大畜",full:"山天大畜",judge:"利貞，不家食吉",lower:"乾",upper:"艮",bits:[1,1,1,1,0,0]},
-{name:"頤",full:"山雷頤",judge:"貞吉，觀頤，自求口實",lower:"震",upper:"艮",bits:[0,0,1,1,0,0]},
-{name:"大過",full:"澤風大過",judge:"棟橈，利有攸往，亨",lower:"巽",upper:"兌",bits:[1,1,0,0,1,1]},
+{name:"謙",full:"地山謙",judge:"亨，君子有終",lower:"艮",upper:"坤",bits:[0,0,1,0,0,0]},
+{name:"豫",full:"雷地豫",judge:"利建侯，行師",lower:"坤",upper:"震",bits:[0,0,0,1,0,0]},
+{name:"隨",full:"澤雷隨",judge:"元亨，利貞，無咎",lower:"震",upper:"兌",bits:[1,0,0,1,1,0]},
+{name:"蠱",full:"山風蠱",judge:"元亨，利涉大川",lower:"巽",upper:"艮",bits:[0,1,1,0,0,1]},
+{name:"臨",full:"地澤臨",judge:"元亨，利貞",lower:"兌",upper:"坤",bits:[1,1,0,0,0,0]},
+{name:"觀",full:"風地觀",judge:"盥而不薦，有孚顒若",lower:"坤",upper:"巽",bits:[0,0,0,0,1,1]},
+{name:"噬嗑",full:"火雷噬嗑",judge:"亨，利用獄",lower:"震",upper:"離",bits:[1,0,0,1,0,1]},
+{name:"賁",full:"山火賁",judge:"亨，小利有攸往",lower:"離",upper:"艮",bits:[1,0,1,0,0,1]},
+{name:"剝",full:"山地剝",judge:"不利有攸往",lower:"坤",upper:"艮",bits:[0,0,0,0,0,1]},
+{name:"復",full:"地雷復",judge:"亨，出入無疾",lower:"震",upper:"坤",bits:[1,0,0,0,0,0]},
+{name:"無妄",full:"天雷無妄",judge:"元亨，利貞",lower:"震",upper:"乾",bits:[1,0,0,1,1,1]},
+{name:"大畜",full:"山天大畜",judge:"利貞，不家食吉",lower:"乾",upper:"艮",bits:[1,1,1,0,0,1]},
+{name:"頤",full:"山雷頤",judge:"貞吉，觀頤，自求口實",lower:"震",upper:"艮",bits:[1,0,0,0,0,1]},
+{name:"大過",full:"澤風大過",judge:"棟橈，利有攸往，亨",lower:"巽",upper:"兌",bits:[0,1,1,1,1,0]},
 {name:"坎",full:"坎為水",judge:"有孚，維心亨，行有尚",lower:"坎",upper:"坎",bits:[0,1,0,0,1,0]},
 {name:"離",full:"離為火",judge:"利貞，亨，畜牝牛吉",lower:"離",upper:"離",bits:[1,0,1,1,0,1]},
-{name:"咸",full:"澤山咸",judge:"亨，利貞，取女吉",lower:"艮",upper:"兌",bits:[1,0,0,0,1,1]},
-{name:"恆",full:"雷風恆",judge:"亨，無咎，利貞",lower:"巽",upper:"震",bits:[1,1,0,0,0,1]},
-{name:"遯",full:"天山遯",judge:"亨，小利貞",lower:"艮",upper:"乾",bits:[1,0,0,1,1,1]},
-{name:"大壯",full:"雷天大壯",judge:"利貞",lower:"乾",upper:"震",bits:[1,1,1,0,0,1]},
+{name:"咸",full:"澤山咸",judge:"亨，利貞，取女吉",lower:"艮",upper:"兌",bits:[0,0,1,1,1,0]},
+{name:"恆",full:"雷風恆",judge:"亨，無咎，利貞",lower:"巽",upper:"震",bits:[0,1,1,1,0,0]},
+{name:"遯",full:"天山遯",judge:"亨，小利貞",lower:"艮",upper:"乾",bits:[0,0,1,1,1,1]},
+{name:"大壯",full:"雷天大壯",judge:"利貞",lower:"乾",upper:"震",bits:[1,1,1,1,0,0]},
 {name:"晉",full:"火地晉",judge:"康侯用錫馬蕃庶，晝日三接",lower:"坤",upper:"離",bits:[0,0,0,1,0,1]},
 {name:"明夷",full:"地火明夷",judge:"利艱貞",lower:"離",upper:"坤",bits:[1,0,1,0,0,0]},
-{name:"家人",full:"風火家人",judge:"利女貞",lower:"離",upper:"巽",bits:[1,0,1,1,1,0]},
-{name:"睽",full:"火澤睽",judge:"小事吉",lower:"兌",upper:"離",bits:[0,1,1,1,0,1]},
-{name:"蹇",full:"水山蹇",judge:"利西南，不利東北",lower:"艮",upper:"坎",bits:[1,0,0,0,1,0]},
-{name:"解",full:"雷水解",judge:"利西南，無所往，其來復吉",lower:"坎",upper:"震",bits:[0,1,0,0,0,1]},
-{name:"損",full:"山澤損",judge:"有孚，元吉，無咎",lower:"兌",upper:"艮",bits:[0,1,1,1,0,0]},
-{name:"益",full:"風雷益",judge:"利有攸往，利涉大川",lower:"震",upper:"巽",bits:[0,0,1,1,1,0]},
-{name:"夬",full:"澤天夬",judge:"揚于王庭，孚號有厲",lower:"乾",upper:"兌",bits:[1,1,1,0,1,1]},
-{name:"姤",full:"天風姤",judge:"女壯，勿用取女",lower:"巽",upper:"乾",bits:[1,1,0,1,1,1]},
-{name:"萃",full:"澤地萃",judge:"亨，王假有廟",lower:"坤",upper:"兌",bits:[0,0,0,0,1,1]},
-{name:"升",full:"地風升",judge:"元亨，用見大人",lower:"巽",upper:"坤",bits:[1,1,0,0,0,0]},
-{name:"困",full:"澤水困",judge:"亨，貞，大人吉，無咎",lower:"坎",upper:"兌",bits:[0,1,0,0,1,1]},
-{name:"井",full:"水風井",judge:"改邑不改井，無喪無得",lower:"巽",upper:"坎",bits:[1,1,0,0,1,0]},
-{name:"革",full:"澤火革",judge:"己日乃孚，元亨，利貞",lower:"離",upper:"兌",bits:[1,0,1,0,1,1]},
-{name:"鼎",full:"火風鼎",judge:"元吉，亨",lower:"巽",upper:"離",bits:[1,1,0,1,0,1]},
-{name:"震",full:"震為雷",judge:"亨，震來虩虩",lower:"震",upper:"震",bits:[0,0,1,0,0,1]},
-{name:"艮",full:"艮為山",judge:"艮其背，不獲其身",lower:"艮",upper:"艮",bits:[1,0,0,1,0,0]},
-{name:"漸",full:"風山漸",judge:"女歸吉，利貞",lower:"艮",upper:"巽",bits:[1,0,0,1,1,0]},
-{name:"歸妹",full:"雷澤歸妹",judge:"征凶，無攸利",lower:"兌",upper:"震",bits:[0,1,1,0,0,1]},
-{name:"豐",full:"雷火豐",judge:"亨，王假之，勿憂",lower:"離",upper:"震",bits:[1,0,1,0,0,1]},
-{name:"旅",full:"火山旅",judge:"小亨，旅貞吉",lower:"艮",upper:"離",bits:[1,0,0,1,0,1]},
-{name:"巽",full:"巽為風",judge:"小亨，利有攸往",lower:"巽",upper:"巽",bits:[1,1,0,1,1,0]},
-{name:"兌",full:"兌為澤",judge:"亨，利貞",lower:"兌",upper:"兌",bits:[0,1,1,0,1,1]},
-{name:"渙",full:"風水渙",judge:"亨，王假有廟",lower:"坎",upper:"巽",bits:[0,1,0,1,1,0]},
-{name:"節",full:"水澤節",judge:"亨，苦節不可貞",lower:"兌",upper:"坎",bits:[0,1,1,0,1,0]},
-{name:"中孚",full:"風澤中孚",judge:"豚魚吉，利涉大川",lower:"兌",upper:"巽",bits:[0,1,1,1,1,0]},
-{name:"小過",full:"雷山小過",judge:"亨，利貞",lower:"艮",upper:"震",bits:[1,0,0,0,0,1]},
+{name:"家人",full:"風火家人",judge:"利女貞",lower:"離",upper:"巽",bits:[1,0,1,0,1,1]},
+{name:"睽",full:"火澤睽",judge:"小事吉",lower:"兌",upper:"離",bits:[1,1,0,1,0,1]},
+{name:"蹇",full:"水山蹇",judge:"利西南，不利東北",lower:"艮",upper:"坎",bits:[0,0,1,0,1,0]},
+{name:"解",full:"雷水解",judge:"利西南，無所往，其來復吉",lower:"坎",upper:"震",bits:[0,1,0,1,0,0]},
+{name:"損",full:"山澤損",judge:"有孚，元吉，無咎",lower:"兌",upper:"艮",bits:[1,1,0,0,0,1]},
+{name:"益",full:"風雷益",judge:"利有攸往，利涉大川",lower:"震",upper:"巽",bits:[1,0,0,0,1,1]},
+{name:"夬",full:"澤天夬",judge:"揚于王庭，孚號有厲",lower:"乾",upper:"兌",bits:[1,1,1,1,1,0]},
+{name:"姤",full:"天風姤",judge:"女壯，勿用取女",lower:"巽",upper:"乾",bits:[0,1,1,1,1,1]},
+{name:"萃",full:"澤地萃",judge:"亨，王假有廟",lower:"坤",upper:"兌",bits:[0,0,0,1,1,0]},
+{name:"升",full:"地風升",judge:"元亨，用見大人",lower:"巽",upper:"坤",bits:[0,1,1,0,0,0]},
+{name:"困",full:"澤水困",judge:"亨，貞，大人吉，無咎",lower:"坎",upper:"兌",bits:[0,1,0,1,1,0]},
+{name:"井",full:"水風井",judge:"改邑不改井，無喪無得",lower:"巽",upper:"坎",bits:[0,1,1,0,1,0]},
+{name:"革",full:"澤火革",judge:"己日乃孚，元亨，利貞",lower:"離",upper:"兌",bits:[1,0,1,1,1,0]},
+{name:"鼎",full:"火風鼎",judge:"元吉，亨",lower:"巽",upper:"離",bits:[0,1,1,1,0,1]},
+{name:"震",full:"震為雷",judge:"亨，震來虩虩",lower:"震",upper:"震",bits:[1,0,0,1,0,0]},
+{name:"艮",full:"艮為山",judge:"艮其背，不獲其身",lower:"艮",upper:"艮",bits:[0,0,1,0,0,1]},
+{name:"漸",full:"風山漸",judge:"女歸吉，利貞",lower:"艮",upper:"巽",bits:[0,0,1,0,1,1]},
+{name:"歸妹",full:"雷澤歸妹",judge:"征凶，無攸利",lower:"兌",upper:"震",bits:[1,1,0,1,0,0]},
+{name:"豐",full:"雷火豐",judge:"亨，王假之，勿憂",lower:"離",upper:"震",bits:[1,0,1,1,0,0]},
+{name:"旅",full:"火山旅",judge:"小亨，旅貞吉",lower:"艮",upper:"離",bits:[0,0,1,1,0,1]},
+{name:"巽",full:"巽為風",judge:"小亨，利有攸往",lower:"巽",upper:"巽",bits:[0,1,1,0,1,1]},
+{name:"兌",full:"兌為澤",judge:"亨，利貞",lower:"兌",upper:"兌",bits:[1,1,0,1,1,0]},
+{name:"渙",full:"風水渙",judge:"亨，王假有廟",lower:"坎",upper:"巽",bits:[0,1,0,0,1,1]},
+{name:"節",full:"水澤節",judge:"亨，苦節不可貞",lower:"兌",upper:"坎",bits:[1,1,0,0,1,0]},
+{name:"中孚",full:"風澤中孚",judge:"豚魚吉，利涉大川",lower:"兌",upper:"巽",bits:[1,1,0,0,1,1]},
+{name:"小過",full:"雷山小過",judge:"亨，利貞",lower:"艮",upper:"震",bits:[0,0,1,1,0,0]},
 {name:"既濟",full:"水火既濟",judge:"亨，小利貞",lower:"離",upper:"坎",bits:[1,0,1,0,1,0]},
 {name:"未濟",full:"火水未濟",judge:"亨，小狐汔濟",lower:"坎",upper:"離",bits:[0,1,0,1,0,1]}
 ] as const;
@@ -443,7 +443,7 @@ export function App(){
             <div style={{fontWeight:700,fontSize:15}}>變卦詳解 · 由「{lastChange.from}」變成「{cur.full}」</div>
             <div style={{fontSize:14,lineHeight:1.8,marginTop:6}}>變爻：{lastChange.changing.map((i)=>YAO_NAMES[i]).join("、")} 變動（{lastChange.changing.map((i)=>{ const fromHex = HEX[lastChange.fromIdx]; const fb = (fromHex as any).bits[i]; return `${YAO_NAMES[i]}由${fb===1?"陽 —":"陰 - -"}變${fb===1?"陰 - -":"陽 —"}`; }).join("；")}）。本卦是現在的處境，變卦是變動後的走向。</div>
             <div style={{fontSize:14,lineHeight:1.8,marginTop:6}}><b>變卦斷語：</b>{cur.judge} — {JUDGMENTS[cur.full]}</div>
-            <div style={{fontSize:14,lineHeight:1.8,marginTop:6}}><b>變了的那幾爻，在變卦裡怎麼解：</b><br/>{lastChange.changing.map((i)=>{ const fb = (HEX[lastChange.fromIdx] as any).bits[i]; const tb = (cur as any).bits[i]; const pos = ["初","二","三","四","五","上"][i]; return `${pos}${tb===1?"九":"六"}（變卦第${YAO_NAMES[i]}）：${tb===1?YAO_YANG[i]:YAO_YIN[i]} ${YAO_ADVICE[i]}`; }).join("；")}</div>
+            <div style={{fontSize:14,lineHeight:1.8,marginTop:6}}><b>變了的那幾爻，在變卦裡怎麼解：</b><br/>{lastChange.changing.map((i)=>{ const fb = (HEX[lastChange.fromIdx] as any).bits[i]; const tb = (cur as any).bits[i]; const pos = ["初","二","三","四","五","上"][i]; return `${i===0?`初${tb===1?"九":"六"}`:i===5?`上${tb===1?"九":"六"}`:`${tb===1?"九":"六"}${pos}`}（變卦第${YAO_NAMES[i]}）：${tb===1?YAO_YANG[i]:YAO_YIN[i]} ${YAO_ADVICE[i]}`; }).join("；")}</div>
             <button onClick={()=>setLastChange(null)} style={{...btn,marginTop:8}}>收起變卦說明</button>
           </div>}
           <p><b>卦辭：</b>{cur.judge}</p>
@@ -491,7 +491,7 @@ export function App(){
           </div>
           <h4>384 爻 · 六爻詳解</h4>
           <div style={{fontSize:14,lineHeight:1.9}}>
-            {[0,1,2,3,4,5].map((i)=> { const bit = (cur as any).bits[i]; const posName = ["初","二","三","四","五","上"][i]; const title = `${posName}${bit===1?"九":"六"}`; return <div key={i} style={{background:i%2?"#fdf9ef":"#fff",padding:"8px 10px",borderRadius:10,marginBottom:6}}><b>{title} · {cur.name}卦第{YAO_NAMES[i]}：</b>{bit===1?YAO_YANG[i] : YAO_YIN[i]} <span style={{color:"#8a6d3b"}}>{YAO_ADVICE[i]}</span> {changing.includes(i)?"【變爻】此爻變動，吉凶轉化。":""}</div> })}
+            {[0,1,2,3,4,5].map((i)=> { const bit = (cur as any).bits[i]; const posName = ["初","二","三","四","五","上"][i]; const title = (i===0 ? `初${bit===1?"九":"六"}` : i===5 ? `上${bit===1?"九":"六"}` : `${bit===1?"九":"六"}${posName}`); return <div key={i} style={{background:i%2?"#fdf9ef":"#fff",padding:"8px 10px",borderRadius:10,marginBottom:6}}><b>{title} · {cur.name}卦第{YAO_NAMES[i]}：</b>{bit===1?YAO_YANG[i] : YAO_YIN[i]} <span style={{color:"#8a6d3b"}}>{YAO_ADVICE[i]}</span> {changing.includes(i)?"【變爻】此爻變動，吉凶轉化。":""}</div> })}
           </div>
           <div style={{background:"#1e3a2f",color:"#f7ead0",padding:12,borderRadius:12,marginTop:10,fontSize:13,lineHeight:1.7}}><b>斷語 · {cur.full}：</b>{cur.judge} — 上卦{cur.upper}，下卦{cur.lower}。<br/><span style={{color:"#ffe9a8"}}>{JUDGMENTS[cur.full] || "觀此卦象，宜觀時、順勢、守正。"}</span></div>
           <div style={{display:"flex",gap:8,marginTop:12,flexWrap:"wrap"}}>

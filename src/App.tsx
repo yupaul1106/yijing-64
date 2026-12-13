@@ -315,8 +315,38 @@ export function App(){
   const BAGUA_SYMBOL: Record<string,string> = {乾:"☰",兌:"☱",離:"☲",震:"☳",巽:"☴",坎:"☵",艮:"☶",坤:"☷"};
   return (
     <div style={{background:"#f6ecd8",minHeight:"100vh",color:"#1e3a2f",fontFamily:"'Noto Serif TC', serif, system-ui"}}>
+      <style>{`
+        * { box-sizing: border-box; }
+        html, body { overflow-x: hidden; }
+        /* 手機版：只在螢幕小於 760px 時生效，桌機完全不動 */
+        @media (max-width: 760px) {
+          .m-header { padding: 10px 12px !important; flex-wrap: nowrap !important; gap: 8px !important; }
+          .m-header nav { gap: 10px !important; flex-wrap: nowrap !important; }
+          .m-header nav a { font-size: 13px !important; white-space: nowrap !important; }
+          .m-hero { grid-template-columns: 1fr !important; padding: 20px 16px 12px !important; gap: 0 !important; }
+          .m-hero h1 { font-size: 36px !important; line-height: 1.2 !important; white-space: normal !important; }
+          .m-hero p { font-size: 15px !important; line-height: 1.7 !important; max-width: none !important; }
+          .m-hero-stats { grid-template-columns: 1fr 1fr 1fr !important; max-width: none !important; }
+          .m-hero-visual { order: -1 !important; margin: 0 auto !important; transform: scale(0.78) !important; transform-origin: top center !important; margin-bottom: -70px !important; max-width: 100% !important; }
+          .m-section { padding-left: 16px !important; padding-right: 16px !important; }
+          .m-about-grid { grid-template-columns: 1fr !important; }
+          .m-terms { grid-template-columns: repeat(4, 1fr) !important; }
+          .m-hex-layout { grid-template-columns: 1fr !important; padding-left: 16px !important; padding-right: 16px !important; }
+          .m-hex-list { grid-template-columns: repeat(2, 1fr) !important; max-height: none !important; overflow: visible !important; }
+          .m-hex-list button { min-height: 54px !important; font-size: 15px !important; }
+          .m-detail { padding: 14px !important; width: 100% !important; }
+          .m-detail h2 { font-size: 22px !important; white-space: normal !important; }
+          button { min-height: 44px !important; }
+        }
+        @media (max-width: 420px) {
+          .m-hero h1 { font-size: 32px !important; }
+          .m-hero-visual { transform: scale(0.68) !important; margin-bottom: -110px !important; }
+          .m-terms { grid-template-columns: repeat(3, 1fr) !important; }
+          .m-header nav a { font-size: 12px !important; }
+        }
+      `}</style>
       {/* 頂部導覽 - 跟截圖一樣 */}
-      <header style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"14px 28px",borderBottom:"1px solid #e6d9b8",position:"sticky",top:0,background:"#f6ecd8",zIndex:10}}>
+      <header className="m-header" style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"14px 28px",borderBottom:"1px solid #e6d9b8",position:"sticky",top:0,background:"#f6ecd8",zIndex:10}}>
         <div style={{display:"flex",gap:12,alignItems:"center"}}>
           <div style={{width:44,height:44,background:"#a83226",color:"#fff",display:"flex",alignItems:"center",justifyContent:"center",fontSize:26,borderRadius:6}}>易</div>
           <div><div style={{fontSize:12,letterSpacing:3,color:"#8a8a7a"}}>YI JING · 六十四卦</div><div style={{fontSize:20,fontWeight:800}}>易經古籍 · 互動讀本</div></div>
@@ -331,7 +361,7 @@ export function App(){
       </header>
 
       {/* Hero - 跟截圖一樣：左文字 右太極八卦 */}
-      <section style={{display:"grid",gridTemplateColumns:"1.1fr 1fr",gap:20,padding:"48px 40px 30px",maxWidth:1180,margin:"0 auto",alignItems:"center"}}>
+      <section className="m-hero" style={{display:"grid",gridTemplateColumns:"1.1fr 1fr",gap:20,padding:"48px 40px 30px",maxWidth:1180,margin:"0 auto",alignItems:"center"}}>
         <div>
           <div style={{color:"#a83226",letterSpacing:3}}>─── 東方智慧 · 一頁讀懂</div>
           <h1 style={{fontSize:84,lineHeight:1.05,margin:"14px 0",fontWeight:900}}>易經 · 六十四卦</h1>
@@ -341,7 +371,7 @@ export function App(){
             <button onClick={()=>document.getElementById("hexagrams")?.scrollIntoView({behavior:"smooth"})} style={{background:"#1e3a2f",color:"#fff",border:"none",padding:"14px 24px",borderRadius:999,fontSize:17,cursor:"pointer"}}>開始讀卦 →</button>
             <button onClick={coinDivination} style={{background:"#a83226",color:"#fff",border:"none",padding:"14px 24px",borderRadius:999,fontSize:17,cursor:"pointer"}}>✦ 擲筊 · 起卦</button>
           </div>
-          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",marginTop:32,borderTop:"1px solid #d8c9a3",maxWidth:560}}>
+          <div className="m-hero-stats" style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",marginTop:32,borderTop:"1px solid #d8c9a3",maxWidth:560}}>
             <div style={{padding:"14px 0"}}><div style={{fontSize:30,fontWeight:900}}>64</div><div style={{color:"#666"}}>卦象全收</div></div>
             <div style={{padding:"14px 0",borderLeft:"1px solid #d8c9a3",paddingLeft:18}}><div style={{fontSize:30,fontWeight:900}}>384</div><div style={{color:"#666"}}>爻辭詳解</div></div>
             <div style={{padding:"14px 0",borderLeft:"1px solid #d8c9a3",paddingLeft:18}}><div style={{fontSize:30,fontWeight:900}}>24</div><div style={{color:"#666"}}>節氣干支</div></div>
@@ -349,7 +379,7 @@ export function App(){
         </div>
         {/* 太極 + 八卦圓 */}
         <div>
-        <div style={{position:"relative",width:420,height:420,margin:"0 auto"}}>
+        <div className="m-hero-visual" style={{position:"relative",width:420,height:420,margin:"0 auto"}}>
           <div style={{position:"absolute",inset:0,borderRadius:"50%",border:"1.5px dashed #c9b98a"}}></div>
           <div style={{position:"absolute",inset:38,borderRadius:"50%",border:"1.5px solid #d8c9a3"}}></div>
           {HOU_TIAN.map((b,i)=>{
@@ -373,7 +403,7 @@ export function App(){
         </div>
       </section>
       {/* 今日干支 */}
-      <section id="today" style={{maxWidth:1180,margin:"0 auto",padding:"0 40px 20px"}}>
+      <section id="today" className="m-section" style={{maxWidth:1180,margin:"0 auto",padding:"0 40px 20px"}}>
         <div style={{background:"#fff",borderRadius:20,padding:20,boxShadow:"0 8px 30px rgba(0,0,0,.06)"}}>
           <div style={{display:"flex",gap:12,flexWrap:"wrap",alignItems:"center"}}>
             <label style={{fontSize:17}}>查詢日期：<input type="date" value={queryDate} onChange={e=>setQueryDate(e.target.value)} style={{padding:"10px 12px",borderRadius:10,border:"1px solid #ddd",fontSize:16}}/></label>
@@ -392,16 +422,16 @@ export function App(){
           {showTerms && <div style={{marginTop:12,background:"#fffdf5",border:"1px solid #e6d9b8",borderRadius:14,padding:14}}>
             <div style={{fontSize:15,fontWeight:700}}>什麼是二十四節氣？</div>
             <p style={{fontSize:13,lineHeight:1.8,color:"#555",margin:"6px 0 12px"}}>二十四節氣是古人看太陽位置定出來的曆法，把一年分成 24 段，每段約 15 天。它不只告訴你冷熱，更告訴你什麼時候該播種、收穫、進補、休息。點下面任一個節氣，就可以看到它的簡短解釋。現在查詢的日期（{queryDate}）所在的節氣是 <b style={{color:"#a83226"}}>{term}</b>。</p>
-            <div style={{display:"grid",gridTemplateColumns:"repeat(6,1fr)",gap:8}}>{SOLAR_TERMS.map((tt)=><button key={tt} onClick={()=>setSelectedTerm(tt===selectedTerm?null:tt)} style={{padding:"10px 6px",borderRadius:10,border:selectedTerm===tt?"2px solid #a83226":term===tt?"2px solid #1e3a2f":"1px solid #e6d9b8",background:selectedTerm===tt?"#fff3e8":term===tt?"#1e3a2f":"#fff",color:selectedTerm===tt?"#a83226":term===tt?"#fff":"#1e3a2f",cursor:"pointer",fontSize:14,fontWeight:selectedTerm===tt||term===tt?700:400}}>{tt}{term===tt?" · 今":""}</button>)}</div>
+            <div className="m-terms" style={{display:"grid",gridTemplateColumns:"repeat(6,1fr)",gap:8}}>{SOLAR_TERMS.map((tt)=><button key={tt} onClick={()=>setSelectedTerm(tt===selectedTerm?null:tt)} style={{padding:"10px 6px",borderRadius:10,border:selectedTerm===tt?"2px solid #a83226":term===tt?"2px solid #1e3a2f":"1px solid #e6d9b8",background:selectedTerm===tt?"#fff3e8":term===tt?"#1e3a2f":"#fff",color:selectedTerm===tt?"#a83226":term===tt?"#fff":"#1e3a2f",cursor:"pointer",fontSize:14,fontWeight:selectedTerm===tt||term===tt?700:400}}>{tt}{term===tt?" · 今":""}</button>)}</div>
             {selectedTerm ? <div style={{marginTop:12,background:"#fff",border:"1px solid #e6d9b8",borderRadius:12,padding:"12px 14px",fontSize:14,lineHeight:1.8}}><b style={{fontSize:16}}>{selectedTerm}</b><br/>{TERM_INFO[selectedTerm]}</div> : <div style={{marginTop:12,fontSize:13,color:"#888"}}>點上面任一個節氣，這裡就會出現它的解釋。</div>}
           </div>}
         </div>
       </section>
 
       {/* 認識易經 */}
-      <section id="about" style={{maxWidth:1180,margin:"0 auto",padding:"10px 40px"}}>
+      <section id="about" className="m-section" style={{maxWidth:1180,margin:"0 auto",padding:"10px 40px"}}>
         <h2 style={{fontSize:30}}>認識易經</h2>
-        <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:14}}>
+        <div className="m-about-grid" style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:14}}>
           <div style={{background:"#fff",padding:18,borderRadius:16}}><h3>什麼是卦？</h3><p style={{lineHeight:1.7,color:"#555"}}>六條爻，由下而上。陰爻「--」柔順，陽爻「—」剛健。六爻一組，就是一卦。</p></div>
           <div style={{background:"#fff",padding:18,borderRadius:16}}><h3>什麼是爻？</h3><p style={{lineHeight:1.7,color:"#555"}}>每一爻是一個位置、一個時機。初爻是開始，上爻是結束，384 爻就是 384 種處境。</p></div>
           <div style={{background:"#1e3a2f",color:"#fff",padding:18,borderRadius:16}}><h3>怎麼用？</h3><p style={{lineHeight:1.7}}>先選日期看干支，再點卦看爻辭。心有疑問時，按「擲筊 · 起卦」，讓卦給你一個方向。</p></div>
@@ -409,7 +439,7 @@ export function App(){
       </section>
 
       {/* 八卦 */}
-      <section id="bagua" style={{maxWidth:1180,margin:"0 auto",padding:"20px 40px"}}>
+      <section id="bagua" className="m-section" style={{maxWidth:1180,margin:"0 auto",padding:"20px 40px"}}>
         <h2 style={{fontSize:30}}>八卦篩選</h2>
         <div style={{display:"flex",flexWrap:"wrap",gap:10}}>
           {["全部",...BAGUA].map(b=>(
@@ -420,13 +450,13 @@ export function App(){
       </section>
 
       {/* 六十四卦 */}
-      <div id="hexagrams" style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:16,maxWidth:1180,margin:"0 auto",padding:"0 40px 20px"}}>
-        <section style={{background:"#fff",borderRadius:20,padding:18}}>
+      <div id="hexagrams" className="m-hex-layout m-section" style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:16,maxWidth:1180,margin:"0 auto",padding:"0 40px 20px"}}>
+        <section className="m-detail" style={{background:"#fff",borderRadius:20,padding:18}}>
           <h3 style={{fontSize:22}}>六十四卦列表（文王卦序）</h3>
           <p style={{fontSize:14,color:"#555",lineHeight:1.7}}>{filterBagua==="全部" ? "顯示全部 64 卦，點上方八卦可篩選。" : `篩選：${filterBagua} · 上卦或下卦含「${filterBagua}」的卦，共 ${filtered.length} 卦：${filtered.map((x)=>x.full).join("、")}。點「全部」可回到 64 卦。`}</p>
           <button onClick={()=>setFilterBagua("全部")} style={{...btn, marginBottom:10}}>{filterBagua==="全部"?"目前：全部 64 卦":"清除篩選 · 回到全部 64 卦"}</button>
           {coinLines && <div style={{background:"#fff3e8",border:"2px solid #a83226",borderRadius:12,padding:"12px 14px",marginBottom:10}}><b>🪙 擲筊起卦結果 · {cur.full}</b><div style={{fontSize:13,color:"#555",marginTop:4}}>由下而上：{[0,1,2,3,4,5].map((i)=> coinLines[i]===1?"陽 —":"陰 - -").join(" · ")}（初爻在最下面）</div><div style={{fontSize:13,color:"#666",marginTop:4}}>已跳到右邊的卦詳解，可直接看斷語與六爻詳解。</div></div>}
-          <div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:10,maxHeight:520,overflow:"auto",paddingRight:4}}>
+          <div className="m-hex-list" style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:10,maxHeight:520,overflow:"auto",paddingRight:4}}>
             {filtered.map((h)=>{
               const i = HEX.findIndex((x)=>x.full===h.full);
               return (
@@ -437,7 +467,7 @@ export function App(){
             })}
           </div>
         </section>
-        <section style={{background:"#fff",borderRadius:20,padding:18}}>
+        <section className="m-detail" style={{background:"#fff",borderRadius:20,padding:18}}>
           <h3 style={{fontSize:22}}>卦詳解 · 第{selected+1}卦 {cur.full}</h3>
           {lastChange && lastChange.toIdx===selected && <div style={{background:"#fff3e8",border:"2px solid #a83226",borderRadius:14,padding:"14px 16px",marginBottom:12}}>
             <div style={{fontWeight:700,fontSize:15}}>變卦詳解 · 由「{lastChange.from}」變成「{cur.full}」</div>
@@ -502,7 +532,7 @@ export function App(){
         </section>
       </div>
 
-      <section style={{maxWidth:1180,margin:"0 auto",padding:"0 40px 40px"}}>
+      <section className="m-section" style={{maxWidth:1180,margin:"0 auto",padding:"0 40px 40px"}}>
         <div style={{background:"#fff",borderRadius:20,padding:18}}>
           <h3>每日占卜紀錄（{records.length} 筆）</h3>
           {records.length===0? <p style={{color:"#888"}}>尚未儲存紀錄，按上方「儲存今日占卜」即可保存。</p> : records.map((r:any,i:number)=>(<div key={i} style={{display:"flex",justifyContent:"space-between",borderBottom:"1px solid #eee",padding:"8px 0",fontSize:14}}><span>{r.date} · {r.name} {r.hex}</span><span style={{color:"#666"}}>{r.ganzhi} · {r.lunar}</span></div>))}

@@ -409,15 +409,21 @@ export function App(){
           /* Hero：標題、按鈕、統計不要被切 */
           .m-hero { grid-template-columns: 1fr !important; padding: 16px 14px 8px !important; gap: 0 !important; overflow: hidden !important; max-width: 100vw !important; }
           .m-hero > div { min-width: 0 !important; max-width: 100% !important; overflow: hidden !important; }
-          .m-hero > div:last-child { overflow: visible !important; display: flex !important; justify-content: center !important; }
+          .m-hero > div:last-child { overflow: visible !important; display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: flex-start !important; }
           .m-hero { overflow-x: clip !important; max-width: 100vw !important; }
           .m-hero > div:first-child { min-width: 0 !important; max-width: 100% !important; }
           .m-hero > div:last-child { width: 100% !important; overflow: visible !important; }
-          .m-hero h1 { font-size: 30px !important; white-space: normal !important; word-break: break-all !important; overflow-wrap: anywhere !important; max-width: 100% !important; line-height: 1.25 !important; white-space: normal !important; overflow-wrap: break-word !important; }
+          .m-hero h1 { font-size: 30px !important; word-break: break-all !important; overflow-wrap: anywhere !important; max-width: 100% !important; line-height: 1.25 !important; white-space: normal !important; overflow-wrap: break-word !important; }
           .m-hero h2 { font-size: 19px !important; line-height: 1.4 !important; word-break: break-all !important; overflow-wrap: anywhere !important; white-space: normal !important; overflow-wrap: break-word !important; max-width: 100% !important; }
           .m-hero p { font-size: 15px !important; word-break: break-all !important; overflow-wrap: anywhere !important; line-height: 1.7 !important; max-width: none !important; }
           .m-hero-btns { flex-wrap: wrap !important; gap: 10px !important; }
           .m-hero-btns { width: 100% !important; }
+          .m-info-grid { grid-template-columns: repeat(2,1fr) !important; gap: 10px !important; }
+          .m-info-grid > div { padding: 12px !important; }
+          .m-info-grid > div > div:first-child { white-space: nowrap !important; font-size: 12px !important; }
+          .m-info-grid > div > div:last-child { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; font-size: 15px !important; line-height: 1.45 !important; word-break: break-all !important; overflow-wrap: anywhere !important; }
+          .m-taiji-pill { display: block !important; width: 100% !important; text-align: center !important; margin-top: 12px !important; }
+          .m-taiji-pill span { white-space: normal !important; word-break: break-all !important; line-height: 1.5 !important; }
           .m-hero-btns button, .m-hero-btns a { flex: 1 1 0 !important; min-width: 0 !important; white-space: nowrap !important; padding: 12px 6px !important; font-size: 14px !important; max-width: 50% !important; box-sizing: border-box !important; }
           .m-hero-stats { grid-template-columns: 1fr 1fr 1fr !important; max-width: none !important; gap: 8px !important; }
           .m-hero-stats > div { padding: 8px 4px !important; min-width: 0 !important; overflow-wrap: break-word !important; }
@@ -430,7 +436,6 @@ export function App(){
           .m-about-grid { grid-template-columns: 1fr !important; }
           .m-terms { grid-template-columns: repeat(4, 1fr) !important; }
           .m-hex-layout { grid-template-columns: 1fr !important; padding-left: 16px !important; padding-right: 16px !important; }
-          html { scroll-behavior: auto !important; }
           .m-hex-list { grid-template-columns: repeat(2, 1fr) !important; max-height: none !important; overflow: visible !important; }
           .m-hex-list button { min-height: 54px !important; font-size: 15px !important; }
           .m-detail { padding: 14px !important; width: 100% !important; }
@@ -439,7 +444,7 @@ export function App(){
           button { min-height: 44px !important; }
         }
         @media (max-width: 420px) {
-          .m-hero h1 { font-size: 30px !important; white-space: normal !important; }
+          .m-hero h1 { font-size: 30px !important; }
           .m-hero-visual { transform: none !important; zoom: 0.7 !important; margin: 8px auto 0 auto !important; }
           .m-terms { grid-template-columns: repeat(3, 1fr) !important; }
           .m-header nav a { font-size: 12px !important; }
@@ -461,7 +466,7 @@ export function App(){
       </header>
 
       {/* Hero - 跟截圖一樣：左文字 右太極八卦 */}
-      <section className="m-hero" style={{display:"grid",gridTemplateColumns:"1.3fr 0.9fr",gap:16,padding:"48px 40px 30px",maxWidth:1180,margin:"0 auto",alignItems:"center"}}>
+      <section className="m-hero" style={{display:"grid",gridTemplateColumns:"1.3fr 0.9fr",gap:20,padding:"48px 40px 30px",maxWidth:1180,margin:"0 auto",alignItems:"center"}}>
         <div>
           <div style={{color:"#a83226",letterSpacing:3}}>─── 東方智慧 · 一頁讀懂</div>
           <h1 style={{fontSize:62,lineHeight:1.05,margin:"14px 0",fontWeight:900,whiteSpace:"nowrap",letterSpacing:0}}>易經 · 六十四卦</h1>
@@ -499,7 +504,7 @@ export function App(){
             <div style={{position:"absolute",left:88,top:128,width:32,height:32,borderRadius:"50%",background:"#fdf8ec"}}></div>
           </div>
         </div>
-        <div style={{textAlign:"center",marginTop:12}}><span style={{background:"#fff",padding:"8px 16px",borderRadius:999,border:"1px solid #e6d9b8",fontSize:14,display:"inline-block"}}>後天八卦 · 點任一卦篩選 · 今日 {todayHex.full}</span></div>
+        <div className="m-taiji-pill" style={{textAlign:"center",marginTop:12,width:"100%"}}><span style={{background:"#fff",padding:"8px 16px",borderRadius:999,border:"1px solid #e6d9b8",fontSize:14,display:"inline-block",maxWidth:"100%",boxSizing:"border-box"}}>點任一卦篩選 · 今日值日卦 {todayHex.full}</span></div>
         </div>
       </section>
       {/* 今日干支 */}
@@ -511,7 +516,7 @@ export function App(){
             <button onClick={()=>{ const next=!showTerms; setShowTerms(next); if(next){ setTimeout(()=>jumpToTerms(), 150); } }} style={btn}>二十四節氣</button>
             <span style={{color:"#666"}}>今日卦：{todayHex.full} · {todayHex.judge}</span>
           </div>
-          <div style={{display:"grid",gridTemplateColumns:"repeat(5,1fr)",gap:12,marginTop:16}}>
+          <div className="m-info-grid" style={{display:"grid",gridTemplateColumns:"repeat(5,1fr)",gap:12,marginTop:16}}>
             <Info label="農曆" value={gz.lunar}/>
             <Info label="年干支" value={gz.year}/>
             <Info label="月干支" value={gz.month}/>

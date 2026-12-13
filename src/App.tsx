@@ -379,12 +379,14 @@ export function App(){
       const el = document.getElementById(id);
       if (!el) return;
       const top = el.getBoundingClientRect().top + window.scrollY - offset;
-      window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+      window.scrollTo({ top: Math.max(0, top), behavior: "auto" });
+      document.documentElement.scrollTop = Math.max(0, top);
+      document.body.scrollTop = Math.max(0, top);
     };
     doJump();
     setTimeout(doJump, 350);
   };
-  const jumpToHexDetail = () => jumpTo("hex-detail", 110);
+  const jumpToHexDetail = () => jumpTo("hex-detail", 120);
   const jumpToTerms = () => jumpTo("terms-box", 110);
   return (
     <div style={{background:"#f6ecd8",minHeight:"100vh",color:"#1e3a2f",fontFamily:"'Noto Serif TC', serif, system-ui"}}>
@@ -407,21 +409,15 @@ export function App(){
           /* Hero：標題、按鈕、統計不要被切 */
           .m-hero { grid-template-columns: 1fr !important; padding: 16px 14px 8px !important; gap: 0 !important; overflow: hidden !important; max-width: 100vw !important; }
           .m-hero > div { min-width: 0 !important; max-width: 100% !important; overflow: hidden !important; }
-          .m-hero > div:last-child { overflow: visible !important; display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: flex-start !important; }
+          .m-hero > div:last-child { overflow: visible !important; display: flex !important; justify-content: center !important; }
           .m-hero { overflow-x: clip !important; max-width: 100vw !important; }
           .m-hero > div:first-child { min-width: 0 !important; max-width: 100% !important; }
           .m-hero > div:last-child { width: 100% !important; overflow: visible !important; }
-          .m-hero h1 { font-size: 30px !important; word-break: break-all !important; overflow-wrap: anywhere !important; max-width: 100% !important; line-height: 1.25 !important; white-space: normal !important; overflow-wrap: break-word !important; }
+          .m-hero h1 { font-size: 30px !important; white-space: normal !important; word-break: break-all !important; overflow-wrap: anywhere !important; max-width: 100% !important; line-height: 1.25 !important; white-space: normal !important; overflow-wrap: break-word !important; }
           .m-hero h2 { font-size: 19px !important; line-height: 1.4 !important; word-break: break-all !important; overflow-wrap: anywhere !important; white-space: normal !important; overflow-wrap: break-word !important; max-width: 100% !important; }
           .m-hero p { font-size: 15px !important; word-break: break-all !important; overflow-wrap: anywhere !important; line-height: 1.7 !important; max-width: none !important; }
           .m-hero-btns { flex-wrap: wrap !important; gap: 10px !important; }
           .m-hero-btns { width: 100% !important; }
-          .m-info-grid { grid-template-columns: repeat(2,1fr) !important; gap: 10px !important; }
-          .m-info-grid > div { padding: 12px !important; }
-          .m-info-grid > div > div:first-child { white-space: nowrap !important; font-size: 12px !important; }
-          .m-info-grid > div > div:last-child { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; font-size: 15px !important; line-height: 1.45 !important; word-break: break-all !important; overflow-wrap: anywhere !important; }
-          .m-taiji-pill { display: block !important; width: 100% !important; text-align: center !important; margin-top: 12px !important; }
-          .m-taiji-pill span { white-space: normal !important; word-break: break-all !important; line-height: 1.5 !important; }
           .m-hero-btns button, .m-hero-btns a { flex: 1 1 0 !important; min-width: 0 !important; white-space: nowrap !important; padding: 12px 6px !important; font-size: 14px !important; max-width: 50% !important; box-sizing: border-box !important; }
           .m-hero-stats { grid-template-columns: 1fr 1fr 1fr !important; max-width: none !important; gap: 8px !important; }
           .m-hero-stats > div { padding: 8px 4px !important; min-width: 0 !important; overflow-wrap: break-word !important; }
@@ -434,6 +430,7 @@ export function App(){
           .m-about-grid { grid-template-columns: 1fr !important; }
           .m-terms { grid-template-columns: repeat(4, 1fr) !important; }
           .m-hex-layout { grid-template-columns: 1fr !important; padding-left: 16px !important; padding-right: 16px !important; }
+          html { scroll-behavior: auto !important; }
           .m-hex-list { grid-template-columns: repeat(2, 1fr) !important; max-height: none !important; overflow: visible !important; }
           .m-hex-list button { min-height: 54px !important; font-size: 15px !important; }
           .m-detail { padding: 14px !important; width: 100% !important; }
@@ -442,7 +439,7 @@ export function App(){
           button { min-height: 44px !important; }
         }
         @media (max-width: 420px) {
-          .m-hero h1 { font-size: 30px !important; }
+          .m-hero h1 { font-size: 30px !important; white-space: normal !important; }
           .m-hero-visual { transform: none !important; zoom: 0.7 !important; margin: 8px auto 0 auto !important; }
           .m-terms { grid-template-columns: repeat(3, 1fr) !important; }
           .m-header nav a { font-size: 12px !important; }
@@ -464,10 +461,10 @@ export function App(){
       </header>
 
       {/* Hero - 跟截圖一樣：左文字 右太極八卦 */}
-      <section className="m-hero" style={{display:"grid",gridTemplateColumns:"1.1fr 1fr",gap:20,padding:"48px 40px 30px",maxWidth:1180,margin:"0 auto",alignItems:"center"}}>
+      <section className="m-hero" style={{display:"grid",gridTemplateColumns:"1.3fr 0.9fr",gap:16,padding:"48px 40px 30px",maxWidth:1180,margin:"0 auto",alignItems:"center"}}>
         <div>
           <div style={{color:"#a83226",letterSpacing:3}}>─── 東方智慧 · 一頁讀懂</div>
-          <h1 style={{fontSize:84,lineHeight:1.05,margin:"14px 0",fontWeight:900}}>易經 · 六十四卦</h1>
+          <h1 style={{fontSize:62,lineHeight:1.05,margin:"14px 0",fontWeight:900,whiteSpace:"nowrap",letterSpacing:0}}>易經 · 六十四卦</h1>
           <h2 style={{fontSize:26,margin:"0 0 16px"}}>乾坤始，變化生 ── 一頁讀懂六十四卦</h2>
           <p style={{fontSize:17,lineHeight:1.8,color:"#5a5a4a",maxWidth:560}}>從一個陰爻、一道陽爻開始，看天地如何交錯、人生如何轉折。這是一本可以翻閱、可以篩選、可以起卦的古籍讀本。</p>
           <div className="m-hero-btns" style={{display:"flex",gap:12,marginTop:22}}>
@@ -502,7 +499,7 @@ export function App(){
             <div style={{position:"absolute",left:88,top:128,width:32,height:32,borderRadius:"50%",background:"#fdf8ec"}}></div>
           </div>
         </div>
-        <div className="m-taiji-pill" style={{textAlign:"center",marginTop:12,width:"100%"}}><span style={{background:"#fff",padding:"8px 16px",borderRadius:999,border:"1px solid #e6d9b8",fontSize:14,display:"inline-block",maxWidth:"100%",boxSizing:"border-box"}}>點任一卦篩選 · 今日值日卦 {todayHex.full}</span></div>
+        <div style={{textAlign:"center",marginTop:12}}><span style={{background:"#fff",padding:"8px 16px",borderRadius:999,border:"1px solid #e6d9b8",fontSize:14,display:"inline-block"}}>後天八卦 · 點任一卦篩選 · 今日 {todayHex.full}</span></div>
         </div>
       </section>
       {/* 今日干支 */}
@@ -514,7 +511,7 @@ export function App(){
             <button onClick={()=>{ const next=!showTerms; setShowTerms(next); if(next){ setTimeout(()=>jumpToTerms(), 150); } }} style={btn}>二十四節氣</button>
             <span style={{color:"#666"}}>今日卦：{todayHex.full} · {todayHex.judge}</span>
           </div>
-          <div className="m-info-grid" style={{display:"grid",gridTemplateColumns:"repeat(5,1fr)",gap:12,marginTop:16}}>
+          <div style={{display:"grid",gridTemplateColumns:"repeat(5,1fr)",gap:12,marginTop:16}}>
             <Info label="農曆" value={gz.lunar}/>
             <Info label="年干支" value={gz.year}/>
             <Info label="月干支" value={gz.month}/>
@@ -562,7 +559,7 @@ export function App(){
             {filtered.map((h)=>{
               const i = HEX.findIndex((x)=>x.full===h.full);
               return (
-              <button key={h.full} onClick={()=>{setSelected(i); setChanging([]); setLastChange(null); setTimeout(()=>{ const el=document.getElementById("hex-detail"); el?.scrollIntoView({behavior:"smooth",block:"start"}); setTimeout(()=>window.scrollBy({top:-96,behavior:"smooth"}), 380); }, 50);}} style={{padding:12,borderRadius:14,border:selected===i?"2px solid #a83226":"1px solid #eee",background:selected===i?"#fff3e8":"#fff",cursor:"pointer",textAlign:"left"}}>
+              <button key={h.full} onClick={(e)=>{e.currentTarget.blur(); setSelected(i); setChanging([]); setLastChange(null); setTimeout(()=>jumpToHexDetail(), 200); setTimeout(()=>jumpToHexDetail(), 700);}} style={{padding:12,borderRadius:14,border:selected===i?"2px solid #a83226":"1px solid #eee",background:selected===i?"#fff3e8":"#fff",cursor:"pointer",textAlign:"left"}}>
                 <div style={{fontSize:11,color:"#999"}}>第{i+1}卦</div><div style={{fontSize:20,fontWeight:800}}>{h.name}</div><div style={{fontSize:12,color:"#666"}}>{h.full}</div><div style={{fontSize:11,color:"#999"}}>{h.upper}上 · {h.lower}下</div>
               </button>
               );
@@ -577,7 +574,7 @@ export function App(){
             <div style={{fontSize:14,lineHeight:1.8,marginTop:6}}>變爻：{lastChange.changing.map((i)=>YAO_NAMES[i]).join("、")} 變動（{lastChange.changing.map((i)=>{ const fromHex = HEX[lastChange.fromIdx]; const fb = (fromHex as any).bits[i]; return `${YAO_NAMES[i]}由${fb===1?"陽 —":"陰 - -"}變${fb===1?"陰 - -":"陽 —"}`; }).join("；")}）。本卦是現在的處境，變卦是變動後的走向。</div>
             <div style={{fontSize:14,lineHeight:1.8,marginTop:6}}><b>變卦斷語：</b>{cur.judge} — {JUDGMENTS[cur.full]}</div>
             <div style={{fontSize:14,lineHeight:1.8,marginTop:6}}><b>變了的那幾爻，在變卦裡怎麼解：</b><br/>{lastChange.changing.map((i)=>{ const fb = (HEX[lastChange.fromIdx] as any).bits[i]; const tb = (cur as any).bits[i]; const pos = ["初","二","三","四","五","上"][i]; return `${i===0?`初${tb===1?"九":"六"}`:i===5?`上${tb===1?"九":"六"}`:`${tb===1?"九":"六"}${pos}`}（變卦第${YAO_NAMES[i]}）：${tb===1?YAO_YANG[i]:YAO_YIN[i]} ${YAO_ADVICE[i]}`; }).join("；")}</div>
-            <button onClick={()=>{ const lc = lastChange; setLastChange(null); if(lc){ setSelected(lc.fromIdx); setChanging(lc.changing); setTimeout(()=>{ const el=document.getElementById("hex-detail"); el?.scrollIntoView({behavior:"smooth",block:"start"}); setTimeout(()=>window.scrollBy({top:-96,behavior:"smooth"}), 380); }, 80); } }} style={{...btn,marginTop:8}}>收起變卦說明 · 回到「{lastChange.from}」變「{lastChange.to}」</button>
+            <button onClick={()=>{ const lc = lastChange; setLastChange(null); if(lc){ setSelected(lc.fromIdx); setChanging(lc.changing); setTimeout(()=>jumpToHexDetail(), 200); setTimeout(()=>jumpToHexDetail(), 700); } }} style={{...btn,marginTop:8}}>收起變卦說明 · 回到「{lastChange.from}」變「{lastChange.to}」</button>
           </div>}
           <p><b>卦辭：</b>{cur.judge}</p>
           <p><b>上卦：</b>{cur.upper} · <b>下卦：</b>{cur.lower}（上坎下兌就是坎上、兌下，例如水澤節就是上坎下兌）</p>
@@ -616,7 +613,7 @@ export function App(){
                 })}</div>
                 <div style={{fontSize:13,lineHeight:1.7,marginTop:10}}><b>怎麼看：</b>本卦是現在的處境，變卦是變動後的走向。{changedHex ? `由「${cur.full}」變成「${changedHex.full}」：${changedHex.judge}` : ""}</div>
                 <div style={{display:"flex",gap:8,marginTop:10,flexWrap:"wrap"}}>
-                  <button onClick={()=>{ if(foundIdx>=0){ setLastChange({from:cur.full,to:changedHex?changedHex.full:"",changing:[...changing],fromIdx:selected,toIdx:foundIdx}); setSelected(foundIdx); setChanging([]); setTimeout(()=>{ const el=document.getElementById("hex-detail"); el?.scrollIntoView({behavior:"smooth",block:"start"}); setTimeout(()=>window.scrollBy({top:-96,behavior:"smooth"}), 380); }, 80); } }} style={btnPrimary}>查看變卦詳解 →</button>
+                  <button onClick={()=>{ if(foundIdx>=0){ setLastChange({from:cur.full,to:changedHex?changedHex.full:"",changing:[...changing],fromIdx:selected,toIdx:foundIdx}); setSelected(foundIdx); setChanging([]); setTimeout(()=>jumpToHexDetail(), 200); setTimeout(()=>jumpToHexDetail(), 700); } }} style={btnPrimary}>查看變卦詳解 →</button>
                   <button onClick={()=>setChanging([])} style={btn}>清除變爻</button>
                 </div>
               </div>;

@@ -90,7 +90,7 @@ const TERM_NAMES_2026=["小寒","大寒","立春","雨水","驚蟄","春分","�
 function monthGanzhi(d:Date, yearStem:string, yearNum:number){
   // 找出目前所處節氣月：以 2026 節氣日近似，其他年份 +/-1 天誤差可接受，重點是月支正確
   // 月支順序：寅卯辰巳午未申酉戌亥子丑 對應節氣起點 立春/驚蟄/清明/立夏/芒種/小暑/立秋/白露/寒露/立冬/大雪/小寒
-  const md = d.getMonth()*100 + d.getDate();
+  const md = (d.getMonth()+1)*100 + d.getDate(); // 1-indexed: 12/13=1213
   const starts:[number,string][]=[[205,"寅"],[305,"卯"],[404,"辰"],[505,"巳"],[605,"午"],[707,"未"],[807,"申"],[907,"酉"],[1008,"戌"],[1107,"亥"],[1207,"子"],[105,"丑"]];
   // 判斷：若在 1/5 之前，屬上年子月；1/5-2/3 屬丑月
   let branch="丑";
@@ -109,7 +109,7 @@ function monthGanzhi(d:Date, yearStem:string, yearNum:number){
   else branch="子";
   // 月干：年干定寅月干：甲己->丙，乙庚->戊，丙辛->庚，丁壬->壬，戊癸->甲
   const yearStemIdx = STEMS.indexOf(yearStem);
-  const yinStemIdx = [2,4,6,8,0][Math.floor(yearStemIdx/2)]; // 甲己0,1->2(丙)；乙庚2,3->4(戊)；丙辛4,5->6(庚)；丁壬6,7->8(壬)；戊癸8,9->0(甲)
+  const yinStemIdx = [2,4,6,8,0,2,4,6,8,0][yearStemIdx]; // 甲->丙,乙->戊,丙->庚,丁->壬,戊->甲,己->丙,庚->戊,辛->庚,壬->壬,癸->甲
   const branchIdx = BRANCHES.indexOf(branch);
   const yinBranchIdx = BRANCHES.indexOf("寅");
   const diff = (branchIdx - yinBranchIdx + 12) % 12;
@@ -150,32 +150,34 @@ function lunarFor(d:Date){
   return `農曆12月${diff-acc+1}日`;
 }
 function solarTermFor(d:Date){
-  const md=d.getMonth()*100+d.getDate();
-  // 2026 節氣區間
-  if(md>=1207) return "大雪期間 · 冬至將至";
-  if(md>=1122) return "小雪期間 · 大雪將至";
-  if(md>=1107) return "立冬期間";
-  if(md>=1023) return "霜降期間 · 立冬將至";
-  if(md>=1008) return "寒露期間 · 霜降將至";
-  if(md>=923) return "秋分期間 · 寒露將至";
-  if(md>=907) return "白露期間 · 秋分將至";
-  if(md>=823) return "處暑期間 · 白露將至";
-  if(md>=807) return "立秋期間 · 處暑將至";
-  if(md>=722) return "大暑期間 · 立秋將至";
-  if(md>=707) return "小暑期間 · 大暑將至";
-  if(md>=621) return "夏至期間 · 小暑將至";
-  if(md>=605) return "芒種期間 · 夏至將至";
-  if(md>=521) return "小滿期間 · 芒種將至";
-  if(md>=505) return "立夏期間 · 小滿將至";
-  if(md>=420) return "穀雨期間 · 立夏將至";
-  if(md>=404) return "清明期間 · 穀雨將至";
-  if(md>=320) return "春分期間 · 清明將至";
-  if(md>=305) return "驚蟄期間 · 春分將至";
-  if(md>=218) return "雨水期間 · 驚蟄將至";
-  if(md>=204) return "立春期間 · 雨水將至";
-  if(md>=120) return "大寒期間 · 立春將至";
-  if(md>=105) return "小寒期間 · 大寒將至";
-  return "冬至期間 · 小寒將至";
+  const md=(d.getMonth()+1)*100+d.getDate();
+  // 2026 節氣日：小寒1/5 大寒1/20 立春2/4 雨水2/18 驚蟄3/5 春分3/20 清明4/4 穀雨4/20 立夏5/5 小滿5/21 芒種6/5 夏至6/21 小暑7/7 大暑7/22 立秋8/7 處暑8/23 白露9/7 秋分9/23 寒露10/8 霜降10/23 立冬11/7 小雪11/22 大雪12/7 冬至12/22
+  // 回傳「目前所在的節氣」，12/13 在 大雪(12/7) 到 冬至(12/22) 之間 => 大雪
+  if(md>=1222) return "冬至";
+  if(md>=1207) return "大雪";
+  if(md>=1122) return "小雪";
+  if(md>=1107) return "立冬";
+  if(md>=1023) return "霜降";
+  if(md>=1008) return "寒露";
+  if(md>=923) return "秋分";
+  if(md>=907) return "白露";
+  if(md>=823) return "處暑";
+  if(md>=807) return "立秋";
+  if(md>=722) return "大暑";
+  if(md>=707) return "小暑";
+  if(md>=621) return "夏至";
+  if(md>=605) return "芒種";
+  if(md>=521) return "小滿";
+  if(md>=505) return "立夏";
+  if(md>=420) return "穀雨";
+  if(md>=404) return "清明";
+  if(md>=320) return "春分";
+  if(md>=305) return "驚蟄";
+  if(md>=218) return "雨水";
+  if(md>=204) return "立春";
+  if(md>=120) return "大寒";
+  if(md>=105) return "小寒";
+  return "冬至";
 }
 function ganzhiFor(d:Date){
   const yg=yearGanzhi(d);
@@ -196,6 +198,7 @@ export function App(){
   const [records,setRecords]=useState<any[]>(()=>{ try{ return JSON.parse(localStorage.getItem("yijing_records")||"[]"); }catch{ return []; }});
   const [coinResult,setCoinResult]=useState<string>("尚未搖卦");
   const [showTerms,setShowTerms]=useState(false);
+  const [selectedTerm,setSelectedTerm]=useState<string|null>(null);
   const qDate = useMemo(()=>{ const p=queryDate.split("-").map(Number); return new Date(p[0],p[1]-1,p[2]); },[queryDate]);
   const gz = useMemo(()=>ganzhiFor(qDate),[qDate]);
   const term = useMemo(()=>solarTermFor(qDate),[qDate]);
@@ -213,6 +216,98 @@ export function App(){
     const rec={date:queryDate, hex:cur.full, name:cur.name, ganzhi:`${gz.year} ${gz.month} ${gz.day}`, lunar:gz.lunar, changing, ts:Date.now()};
     const next=[rec,...records].slice(0,100); setRecords(next); localStorage.setItem("yijing_records",JSON.stringify(next)); alert("已儲存今日占卜紀錄");
   }
+  const TERM_INFO: Record<string,string> = {
+    "小寒": "一年最冷的開始。天寒地凍，宜保暖、藏精、早睡。農事：收成入倉，準備過冬。",
+    "大寒": "一年最冷的結束，冷到極點。宜大掃除、備年貨、補身子。過了大寒，就是立春。",
+    "立春": "春天的開始，萬物復甦。陽氣回升，宜立志、播種、開始新計畫。一年之計在於春。",
+    "雨水": "雨水增多，雪化成水。宜春耕、灌溉，大地回濕，萬物開始喝水長大。",
+    "驚蟄": "春雷驚醒冬眠的蟲。宜驚醒、行動，別再冬眠，該動起來了。農事開始忙碌。",
+    "春分": "晝夜等長，陰陽平衡。宜調和作息、平衡飲食，春耕正忙，是播種的好時機。",
+    "清明": "天清地明，掃墓祭祖。宜踏青、祭祖、慎終追遠。雨紛紛，正是插秧時。",
+    "穀雨": "雨生百穀。雨水滋潤，穀物生長，宜播種、施肥，是農事最忙的時候。",
+    "立夏": "夏天的開始，天氣轉熱。宜養心、吃苦瓜清熱，萬物進入旺盛生長期。",
+    "小滿": "麥粒開始飽滿，但還沒全滿。宜小滿即足、知足常樂，別貪滿，留一點餘地。",
+    "芒種": "有芒的麥子要收，有芒的稻子要種。宜忙收忙種，是農事最忙、也最有收穫的時候。",
+    "夏至": "白天最長，陽到極點。宜避暑、養陰，陽極陰生，盛極要開始收斂。",
+    "小暑": "小熱，開始熱了。宜防暑、吃清淡，蟬鳴開始，夏天正式進入熱季。",
+    "大暑": "一年最熱。宜避暑、補水、午休，熱到極點，農作物最需要水。",
+    "立秋": "秋天的開始，暑氣漸退。宜收斂、貼秋膘，雖然還熱，但秋意已在路上。",
+    "處暑": "暑氣到此為止。宜告別酷暑，早晚轉涼，可以開始秋收準備。",
+    "白露": "露水變白，天氣轉涼。宜添衣、收穫，早晚涼、中午熱，別著涼。",
+    "秋分": "晝夜再一次等長。宜平衡、收穫，秋收正忙，陰陽又回到平衡點。",
+    "寒露": "露水變寒，快要結霜。宜保暖、收穫晚稻，天氣明顯轉涼。",
+    "霜降": "開始結霜，秋天的最後一個節氣。宜收穫、醃菜、準備過冬，萬物開始凋零。",
+    "立冬": "冬天的開始，萬物收藏。宜進補、藏精、早睡晚起，把能量存起來過冬。",
+    "小雪": "開始下小雪，天氣更冷。宜保暖、醃菜、藏冬，農事進入休息期。",
+    "大雪": "雪下大了，天寒地凍。宜保暖、進補、少出門，大雪封山，萬物深藏。",
+    "冬至": "白天最短，陰到極點。宜吃湯圓、補冬，冬至一陽生，黑暗過後就是回升。",
+  };
+  const JUDGMENTS: Record<string,string> = {
+    "乾為天": "天行健。處境在高位、主動權在你手上，宜自強不息、主動推進，但忌獨斷與逞強，進時也要留退路。",
+    "坤為地": "地勢坤。處境宜柔順承載，不宜搶先出頭。先配合、後成就，厚德才能載物，急進反失。",
+    "水雷屯": "萬物始生，難而後成。事情才剛起頭、根基未穩，宜忍耐紮根、找貴人協助，不宜貪快擴張。",
+    "山水蒙": "蒙昧未開，需要啟蒙。現在不是逞能的時候，宜虛心求教、找老師與制度，先學再做。",
+    "水天需": "需者待也。時機未到，宜等待與準備，養精蓄銳、備好糧草，時到自然水到渠成，躁進反誤事。",
+    "天水訟": "有爭訟之象。利見大人、不利涉大川：宜找中間人講理、留書面證據，別意氣用事把小爭吵變大官司。",
+    "地水師": "師者眾也。宜用制度與紀律帶隊，賞罰分明、選對將領。個人逞勇無用，團隊有章法才能勝。",
+    "水地比": "親附之象。宜主動親近、結盟合作，找可靠的依靠。但親比要擇人，依附錯人反受牽連。",
+    "風天小畜": "小有積蓄，力還不夠。宜小步積累、密而後發，現在只能做小事、養實力，不宜大舉進攻。",
+    "天澤履": "履虎尾。如履薄冰，宜謹慎守禮、步步為營。處境有風險，禮與分寸就是你的護身符。",
+    "地天泰": "天地交泰，通泰之時。上下溝通順暢，宜把握好運、積極布局，但泰極否來，要在順時留後手。",
+    "天地否": "天地不交，閉塞之時。上下不通、溝通無效，宜收斂守靜、勿強行推動，等否極泰來。",
+    "天火同人": "同人于野。宜廣結同道、公開合作，大事要靠眾人同心。獨行難成，開放才能成局。",
+    "火天大有": "大有收穫，富有之時。宜守正分利、不獨佔，財聚要能散，謙遜才能保住大有。",
+    "地山謙": "謙者有終。處境宜低調謙和，以退為進。謙不是弱，是讓對方放下戒心，你才有更大的空間。",
+    "雷地豫": "豫者樂也。宜順勢而樂、借勢而動，但樂不可縱，預先準備、居安思危，否則樂極生悲。",
+    "澤雷隨": "隨時而動。宜順勢跟隨、擇善而從，不要逆勢硬抗。跟對人、跟對時，比自己蠻幹重要。",
+    "山風蠱": "蠱者事也，積弊已久。宜整頓革新、把舊問題翻出來修，逃避只會讓腐敗更深。",
+    "地澤臨": "臨者大也，親臨之時。宜親自下去看、親自處理，教化與安撫並行，威與恩要兼備。",
+    "風地觀": "觀者示也。宜先觀察、再行動，示範比說教有用。看清人心與局勢，動之前先看懂。",
+    "火雷噬嗑": "噬嗑如咬合。遇到阻礙與小人，宜果斷清除、明斷是非。該斷就斷，拖泥帶水反受害。",
+    "山火賁": "賁者飾也。宜修飾門面、重視形象與禮節，但文飾要適度，過度包裝反失真誠。",
+    "山地剝": "剝落之象。處境在下行、根基被侵蝕，宜守靜止損、不再加碼，等剝極而復。",
+    "地雷復": "復者返也。一陽來復，轉機已在腳下。宜把握小陽生的機會，慢慢回升，勿急於求成。",
+    "天雷無妄": "无妄之災。宜誠實守正、不存僥倖。非分之想不要起，守本分才能避開無妄之災。",
+    "山天大畜": "大有積蓄。宜厚積薄發、大量儲備，現在是充電期，把人才、資金、知識都存起來，時到再發。",
+    "山雷頤": "頤者養也。宜養生、養德、養口德。吃什麼、說什麼、養什麼人，都要慎選，養正才能久安。",
+    "澤風大過": "大過者，棟橈。壓力已超過負荷，宜找支撐、減負、分擔，硬撐下去棟樑會斷。",
+    "坎為水": "習坎，重險。處境如入深水，宜守誠信、步步為營，心要定。險中求通，慌亂只會沉得更快。",
+    "離為火": "離者麗也。宜依附光明、守正附麗，找對依靠與方向。火要有所附，才能明而不滅。",
+    "澤山咸": "咸者感也。宜以心感人、以誠動人，感情與合作要靠真心感應，算計換不來真心。",
+    "雷風恆": "恆者久也。宜守常道、持之以恆，感情與事業都要耐久。忽冷忽熱、朝三暮四，恆不久矣。",
+    "天山遯": "遯者退也。處境宜退不宜進，退是為了保全，不是認輸。懂得退，才能全身而退。",
+    "雷天大壯": "大壯者，陽剛過盛。力強但易折，宜收斂鋒芒、守禮而行。恃強硬衝，壯極則折，反受其害。",
+    "火地晉": "晉者進也。宜光明正大往上進，靠實力與品德晉升，勿靠逢迎。晉升之後，更要謙和待人。",
+    "地火明夷": "明入地中，光被遮蔽。宜韜光養晦、藏鋒守拙，現在不宜硬碰、不要出頭，先保全、等天明。",
+    "風火家人": "家人之道。宜先齊家、重家教與分工，家和才能萬事興。對外再大的事，先把家裡理順。",
+    "火澤睽": "睽者乖也。意見相左、同床異夢，宜求同存異、小事求同、大事各自保留，硬要統一反生爭端。",
+    "水山蹇": "蹇者難也，前有險阻。宜停下來、不要硬闖，找貴人與退路，見險而止才是智慧。",
+    "雷水解": "解者緩也。困局已解，宜把握時機解開結、赦過宥罪。拖延不解，結會重新打緊。",
+    "山澤損": "損者減也。宜損有餘、補不足，適度減損慾望與開支，損己益人，反而得福。",
+    "風雷益": "益者增也。宜積極進取、見善則遷，現在是加碼的好時機，利他就是利己，越施越益。",
+    "澤天夬": "夬者決也。宜果斷決斷、揚於王庭，公開處理、勿留尾巴。但決要慎，過剛易斷。",
+    "天風姤": "姤者遇也，邂逅之象。宜謹慎對待突如其來的緣分與機會，勿貪近利，防小人乘隙而入。",
+    "澤地萃": "萃者聚也。人心聚集之時，宜聚眾成事、設壇祭祀、立規矩。聚而不散，要靠德與制度。",
+    "地風升": "升者進也。宜順勢上升、步步高升，如木生地中，積小成大。升要穩，一步一步來。",
+    "澤水困": "困者窮也。處境困頓、進退維谷，宜守志不移、安貧樂道。困時說話做事更要謹慎，等待脫困。",
+    "水風井": "井者養也。宜修井養人、守本分、做長久事。井養而不窮，事業要像井一樣，持續滋養他人。",
+    "澤火革": "革者變也。到了該變的時候，宜順天應人、果斷變革。革要得時、得民心，否則變成動亂。",
+    "火風鼎": "鼎者新也。宜取新、立新器、納新人，穩重養賢。鼎新之後，要守正安穩，勿急於求成。",
+    "震為雷": "震者動也。宜因震而警醒、修身省過，雷聲是提醒不是災難。動之前先驚懼修省，才能安。",
+    "艮為山": "艮者止也。宜知止而止，該停就停。止於當止之處，不妄動、不貪進，止就是進。",
+    "風山漸": "漸者進也，如女歸吉。宜循序漸進、按部就班，感情與事業都要慢慢來，漸進才穩固。",
+    "雷澤歸妹": "歸妹之象。宜謹慎對待婚姻與合作，勿以情慾亂分寸，名分不正，終難長久。",
+    "雷火豐": "豐者大也。宜把握盛大之時、積極作為，但豐極必虧，盛時要防滿、留餘地。",
+    "火山旅": "旅者客也。身在異鄉、寄人籬下，宜低調守禮、謙和待人，旅途之中，柔順才能安身。",
+    "巽為風": "巽者入也。宜柔順深入、謙遜入人，像風一樣無孔不入。用柔、用順、用耐心，才能入人心。",
+    "兌為澤": "兌者說也。宜和悅溝通、以言悅人，但說要真誠、說要適度，巧言令色反失信。",
+    "風水渙": "渙者散也。人心渙散之時，宜凝聚人心、設法收攏。散了要聚，聚要靠德與共同目標。",
+    "水澤節": "節者止也。宜節制有度、守節不逾，慾望、開支、言行都要有節。節制不是吝嗇，是長久之道。",
+    "風澤中孚": "中孚者，誠信。宜以誠信待人、言出必行，誠能感豚魚。無信則不立，有信則無往不利。",
+    "雷山小過": "小過者，小事可過。宜在小事上謹慎、小處用心，大事不可冒進，小過可為、大過不可為。",
+    "水火既濟": "既濟者，已成。宜守成防亂，成功之後更要謹慎，思患而豫防之，否則既濟轉未濟。",
+    "火水未濟": "未濟者，未成。事情還沒成，宜繼續努力、謹慎前行，未濟之時，正是奮起之時，勿放棄。",
+  };
   const YAO_NAMES=["初爻","二爻","三爻","四爻","五爻","上爻"];
   const YAO_TITLES=["初九 / 初六","九二 / 六二","九三 / 六三","九四 / 六四","九五 / 六五","上九 / 上六"];
   const BAGUA_SYMBOL: Record<string,string> = {乾:"☰",兌:"☱",離:"☲",震:"☳",巽:"☴",坎:"☵",艮:"☶",坤:"☷"};
@@ -251,13 +346,22 @@ export function App(){
           </div>
         </div>
         {/* 太極 + 八卦圓 */}
-        <div style={{position:"relative",width:420,height:420,margin:"0 auto"}}>
+        <div style={{position:"relative",width:420,height:500,margin:"0 auto",paddingBottom:56}}>
           <div style={{position:"absolute",inset:0,borderRadius:"50%",border:"1px dashed #c9b98a"}}></div>
           <div style={{position:"absolute",inset:38,borderRadius:"50%",border:"1px solid #d8c9a3"}}></div>
-          {BAGUA.map((b,i)=>{
-            const ang=(i/8)*Math.PI*2 - Math.PI/2; const x=210+Math.cos(ang)*182; const y=210+Math.sin(ang)*182;
-            return <button key={b} onClick={()=>{setFilterBagua(b); document.getElementById("hexagrams")?.scrollIntoView({behavior:"smooth"});}} title={`${b} · ${BAGUA_EN[b]}`} style={{position:"absolute",left:x-28,top:y-28,width:56,height:56,borderRadius:"50%",background:"#fff",border:"2px solid #1e3a2f",fontSize:22,cursor:"pointer"}}>{BAGUA_SYMBOL[b]}</button>
-          })}
+          {(() => {
+            // 後天八卦方位：離南(上) → 坤西南(右上) → 兌西(右) → 乾西北(右下) → 坎北(下) → 艮東北(左下) → 震東(左) → 巽東南(左上)，順時針
+            const HOU_TIAN = ["離","坤","兌","乾","坎","艮","震","巽"] as const;
+            const TRILINE: Record<string,number[]> = {乾:[1,1,1],兌:[0,1,1],離:[1,0,1],震:[0,0,1],巽:[1,1,0],坎:[0,1,0],艮:[1,0,0],坤:[0,0,0]};
+            return HOU_TIAN.map((b,i)=>{
+              const ang=(i/8)*Math.PI*2 - Math.PI/2; const x=210+Math.cos(ang)*182; const y=210+Math.sin(ang)*182;
+              return <button key={b} onClick={()=>{setFilterBagua(b); document.getElementById("hexagrams")?.scrollIntoView({behavior:"smooth"});}} title={`${b} · ${BAGUA_EN[b]} · 點我篩選含${b}的卦（上卦或下卦）`} style={{position:"absolute",left:x-34,top:y-34,width:68,height:68,borderRadius:"50%",background:filterBagua===b?"#1e3a2f":"#fff",color:filterBagua===b?"#fff":"#1e3a2f",border:"2px solid #1e3a2f",cursor:"pointer",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:2}}>
+                <span style={{fontSize:10,lineHeight:1}}>{BAGUA_SYMBOL[b]} {b}</span>
+                <span style={{display:"flex",flexDirection:"column",gap:2}}>{TRILINE[b].map((bit,bi)=>(<span key={bi} style={{display:"block",width:22,height:2.5,background:filterBagua===b?"#fff":"#1e3a2f",borderRadius:2}}>{bit===0?<span style={{display:"block",width:22,height:2.5,background:filterBagua===b?"#1e3a2f":"#fff",margin:"0 auto",width:6}}></span>:null}</span>))}</span>
+                <span style={{fontSize:9,lineHeight:1}}>{BAGUA_EN[b]}</span>
+              </button>
+            });
+          })()}
           <div style={{position:"absolute",left:105,top:105,width:210,height:210,borderRadius:"50%",overflow:"hidden",border:"3px solid #1e3a2f",boxShadow:"0 20px 40px rgba(0,0,0,.25)",background:"linear-gradient(90deg,#1e3a2f 50%,#fdf8ec 50%)"}}>
             <div style={{position:"absolute",left:0,top:0,width:105,height:210,background:"#1e3a2f",borderRadius:"105px 0 0 105px"}}></div>
             <div style={{position:"absolute",right:0,top:0,width:105,height:210,background:"#fdf8ec",borderRadius:"0 105px 105px 0"}}></div>
@@ -266,7 +370,7 @@ export function App(){
             <div style={{position:"absolute",left:88,top:48,width:32,height:32,borderRadius:"50%",background:"#1e3a2f"}}></div>
             <div style={{position:"absolute",left:88,top:128,width:32,height:32,borderRadius:"50%",background:"#fdf8ec"}}></div>
           </div>
-          <div style={{position:"absolute",bottom:-8,left:"50%",transform:"translateX(-50%)",background:"#fff",padding:"8px 16px",borderRadius:999,border:"1px solid #e6d9b8",whiteSpace:"nowrap",fontSize:14}}>點八卦可篩選 · 今日 {todayHex.full}</div>
+          <div style={{position:"absolute",bottom:0,left:"50%",transform:"translateX(-50%)",background:"#fff",padding:"8px 16px",borderRadius:999,border:"1px solid #e6d9b8",whiteSpace:"nowrap",fontSize:14}}>後天八卦 · 點任一卦篩選 · 今日 {todayHex.full}</div>
         </div>
       </section>
 
@@ -287,8 +391,13 @@ export function App(){
             <Info label="日干支" value={gz.day}/>
             <Info label="節氣" value={term}/>
           </div>
-          {showTerms && <div style={{marginTop:12,display:"flex",flexWrap:"wrap",gap:8}}>{SOLAR_TERMS.map(t=><span key={t} style={{background:"#f3ead8",padding:"6px 12px",borderRadius:999,fontSize:13}}>{t}</span>)}</div>}
-          <div style={{marginTop:12,fontSize:13,color:"#666"}}>校正：2026-12-13 = 丙午年 · 庚子月 · 辛酉日 · 農曆十一月初五 · 星期日 ／ 2026-01-31 = 乙巳年 · 己丑月 · 乙巳日 · 農曆十二月十三 · 大寒期間</div>
+          {showTerms && <div style={{marginTop:12,background:"#fffdf5",border:"1px solid #e6d9b8",borderRadius:14,padding:14}}>
+            <div style={{fontSize:15,fontWeight:700}}>什麼是二十四節氣？</div>
+            <p style={{fontSize:13,lineHeight:1.8,color:"#555",margin:"6px 0 12px"}}>二十四節氣是古人看太陽位置定出來的曆法，把一年分成 24 段，每段約 15 天。它不只告訴你冷熱，更告訴你什麼時候該播種、收穫、進補、休息。點下面任一個節氣，就可以看到它的簡短解釋。現在查詢的日期（{queryDate}）所在的節氣是 <b style={{color:"#a83226"}}>{term}</b>。</p>
+            <div style={{display:"grid",gridTemplateColumns:"repeat(6,1fr)",gap:8}}>{SOLAR_TERMS.map(tt=><button key={tt} onClick={()=>setSelectedTerm(tt===selectedTerm?null:tt)} style={{padding:"10px 6px",borderRadius:10,border:selectedTerm===tt?"2px solid #a83226":term===tt?"2px solid #1e3a2f":"1px solid #e6d9b8",background:selectedTerm===tt?"#fff3e8":term===tt?"#1e3a2f":"#fff",color:selectedTerm===tt?"#a83226":term===tt?"#fff":"#1e3a2f",cursor:"pointer",fontSize:14,fontWeight:selectedTerm===tt||term===tt?700:400}}>{tt}{term===tt?" · 今":""}</button>)}</div>
+            {selectedTerm ? <div style={{marginTop:12,background:"#fff",border:"1px solid #e6d9b8",borderRadius:12,padding:"12px 14px",fontSize:14,lineHeight:1.8}}><b style={{fontSize:16}}>{selectedTerm}</b> <span style={{color:"#888",fontSize:12}}>點一下可收起</span><br/>{TERM_INFO[selectedTerm]}</div> : <div style={{marginTop:12,fontSize:13,color:"#888"}}>👆 點上面任一個節氣（例如現在的「{term}」），這裡就會出現它的解釋。</div>}
+          </div>}
+          <div style={{marginTop:12,fontSize:13,color:"#666"}}>校正：2026-12-13 = 丙午年 · 庚子月 · 辛酉日 · 農曆十一月初五 · 星期日 ／ 2026-01-31 = 乙巳年 · 己丑月 · 乙巳日 · 農曆十二月十三 · 大寒</div>
         </div>
       </section>
 
@@ -316,31 +425,66 @@ export function App(){
       {/* 六十四卦 */}
       <div id="hexagrams" style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:16,maxWidth:1180,margin:"0 auto",padding:"0 40px 20px"}}>
         <section style={{background:"#fff",borderRadius:20,padding:18}}>
-          <h3 style={{fontSize:22}}>六十四卦列表（文王卦序）</h3>
+          <h3 style={{fontSize:22}}>六十四卦列表（文王卦序）</h3><p style={{fontSize:14,color:"#555",lineHeight:1.7}}>{filterBagua==="全部" ? "顯示全部 64 卦，點上方八卦可篩選。" : `篩選：${filterBagua}（${BAGUA_EN[filterBagua]}）· 上卦或下卦含「${filterBagua}」的卦，共 ${filtered.length} 卦：${filtered.map(h=>h.full).join("、"）}。點「全部」可回到 64 卦。`}</p><button onClick={()=>setFilterBagua("全部")} style={{...btn, marginBottom:10}}>{filterBagua==="全部"?"目前：全部 64 卦":"清除篩選 · 回到全部 64 卦"}</button>
           <div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:10,maxHeight:520,overflow:"auto",paddingRight:4}}>
-            {HEX.map((h,i)=>(
+            {filtered.map((h)=>{ const i = HEX.indexOf(h as any); return (
               <button key={i} onClick={()=>{setSelected(i); setChanging([]);}} style={{padding:12,borderRadius:14,border:selected===i?"2px solid #a83226":"1px solid #eee",background:selected===i?"#fff3e8":"#fff",cursor:"pointer",textAlign:"left"}}>
                 <div style={{fontSize:11,color:"#999"}}>第{i+1}卦</div><div style={{fontSize:20,fontWeight:800}}>{h.name}</div><div style={{fontSize:12,color:"#666"}}>{h.full}</div><div style={{fontSize:11,color:"#999"}}>{h.upper}上 · {h.lower}下</div>
               </button>
-            ))}
+              );
+            })}
           </div>
         </section>
         <section style={{background:"#fff",borderRadius:20,padding:18}}>
           <h3 style={{fontSize:22}}>卦詳解 · 第{selected+1}卦 {cur.full}</h3>
           <p><b>卦辭：</b>{cur.judge}</p>
           <p><b>上卦：</b>{cur.upper}（{BAGUA_EN[cur.upper]}） · <b>下卦：</b>{cur.lower}（{BAGUA_EN[cur.lower]}）</p>
-          <div style={{margin:"12px 0"}}>
-            {[5,4,3,2,1,0].map(pos=>{
-              const bit = (cur as any).bits[pos];
-              const isChanging = changing.includes(pos);
-              return <div key={pos} onClick={()=>toggleLine(pos)} style={{cursor:"pointer",padding:"6px 8px",borderRadius:8,background:isChanging?"#fff0c2":"transparent"}}>{bit? <div style={{height:10,background:"#1e3a2f",borderRadius:4}}/> : <div style={{display:"flex",gap:10}}><div style={{flex:1,height:10,background:"#1e3a2f",borderRadius:4}}/><div style={{flex:1,height:10,background:"#1e3a2f",borderRadius:4}}/></div>} <span style={{fontSize:12}}>{YAO_NAMES[pos]} {isChanging?"· 變爻":"· 點我設為變爻"}</span></div>
-            })}
+          <p style={{fontSize:13,color:"#666",lineHeight:1.7,margin:"4px 0 10px"}}>點下面任一爻，就會把它設為變爻：那一爻會變紅、陰變陽 / 陽變陰，右邊立刻出現「變卦」。再點一次可取消。例：選「天地否」再點「六二」，就變成「天水訟」。</p>
+          <div style={{display:"flex",gap:18,flexWrap:"wrap",alignItems:"flex-start"}}>
+            <div style={{flex:"1 1 240px",maxWidth:300,background:"#fdf9ef",borderRadius:14,padding:"14px 16px",border:"1px solid #e6d9b8"}}>
+              <div style={{fontSize:13,fontWeight:700,marginBottom:8}}>本卦 · {cur.full}</div>
+              {[5,4,3,2,1,0].map(pos=>{
+                const bit = (cur as any).bits[pos];
+                const isChanging = changing.includes(pos);
+                const lineColor = isChanging ? "#a83226" : "#1e3a2f";
+                return <div key={pos} onClick={()=>toggleLine(pos)} title="點我設為變爻 / 取消變爻" style={{cursor:"pointer",padding:"5px 6px",borderRadius:8,background:isChanging?"#ffe9d9":"transparent",display:"flex",alignItems:"center",gap:10}}>
+                  <span style={{fontSize:12,width:36,flexShrink:0,color:isChanging?"#a83226":"#555"}}>{YAO_NAMES[pos]}</span>
+                  <span style={{width:120,flexShrink:0}}>{bit
+                    ? <span style={{display:"block",width:120,height:7,background:lineColor,borderRadius:4}} />
+                    : <span style={{display:"flex",gap:14,width:120}}><span style={{flex:1,height:7,background:lineColor,borderRadius:4}} /><span style={{flex:1,height:7,background:lineColor,borderRadius:4}} /></span>}
+                  </span>
+                  <span style={{fontSize:12,color:isChanging?"#a83226":"#999"}}>{isChanging?"● 變爻 · 點我取消":"點我設為變爻"}</span>
+                </div>
+              })}
+              <div style={{fontSize:11,color:"#888",marginTop:6}}>爻圖已改短：每爻寬 120px，陰爻中間斷開，才像真正的卦。</div>
+            </div>
+            {(() => {
+              if (changing.length === 0) return <div style={{flex:"1 1 240px",background:"#fff",borderRadius:14,padding:"14px 16px",border:"1px dashed #d9c9a8",fontSize:14,lineHeight:1.8,color:"#666"}}><b>變卦 · 尚未選變爻</b><br/>點左邊任一爻，這裡就會出現變卦的卦名、卦圖與上卦 / 下卦。例如天地否（乾上 · 坤下），變了六二之後，變卦是天水訟（乾上 · 坎下）。</div>;
+              const changedBits = (cur as any).bits.map((b:number, i:number) => changing.includes(i) ? (b===1?0:1) : b);
+              const foundIdx = HEX.findIndex((h:any) => h.bits.every((b:number,i:number)=> b===changedBits[i]));
+              const changedHex = foundIdx>=0 ? HEX[foundIdx] : null;
+              return <div style={{flex:"1 1 240px",background:"#fff3e8",borderRadius:14,padding:"14px 16px",border:"2px solid #a83226"}}>
+                <div style={{fontSize:13,fontWeight:700}}>變卦 · {changedHex ? `${changedHex.full}（第${foundIdx+1}卦）` : "（找不到對應卦）"}</div>
+                <div style={{fontSize:13,color:"#555",margin:"4px 0 8px"}}>{changing.length===1 ? `變爻：${YAO_NAMES[changing[0]]} 變動` : `變爻：${changing.map(i=>YAO_NAMES[i]).join("、")} 共 ${changing.length} 爻變動`} · {changedHex ? `${changedHex.upper}上 · ${changedHex.lower}下` : ""}</div>
+                <div style={{display:"flex",flexDirection:"column",gap:6}}>{[5,4,3,2,1,0].map(pos=>{
+                  const bit = changedBits[pos];
+                  const wasChanging = changing.includes(pos);
+                  const lineColor = wasChanging ? "#a83226" : "#1e3a2f";
+                  return <div key={pos} style={{display:"flex",alignItems:"center",gap:10}}><span style={{fontSize:12,width:36,color:wasChanging?"#a83226":"#555"}}>{YAO_NAMES[pos]}</span><span style={{width:120}}>{bit ? <span style={{display:"block",width:120,height:7,background:lineColor,borderRadius:4}}/> : <span style={{display:"flex",gap:14,width:120}}><span style={{flex:1,height:7,background:lineColor,borderRadius:4}}/><span style={{flex:1,height:7,background:lineColor,borderRadius:4}}/></span>}</span><span style={{fontSize:12,color:wasChanging?"#a83226":"#999"}}>{wasChanging?"← 這爻變了":""}</span></div>
+                })}</div>
+                <div style={{fontSize:13,lineHeight:1.7,marginTop:10}}><b>怎麼看：</b>本卦是現在的處境，變卦是變動後的走向。{changedHex ? `由「${cur.full}」變成「${changedHex.full}」：${changedHex.judge}` : ""}</div>
+                <div style={{display:"flex",gap:8,marginTop:10,flexWrap:"wrap"}}>
+                  <button onClick={()=>{ if(foundIdx>=0){ setSelected(foundIdx); setChanging([]); } }} style={btnPrimary}>查看變卦詳解 →</button>
+                  <button onClick={()=>setChanging([])} style={btn}>清除變爻</button>
+                </div>
+              </div>;
+            })()}
           </div>
           <h4>384 爻 · 六爻詳解</h4>
           <div style={{fontSize:14,lineHeight:1.9}}>
             {[0,1,2,3,4,5].map(i=> <div key={i} style={{background:i%2?"#fdf9ef":"#fff",padding:"8px 10px",borderRadius:10,marginBottom:6}}><b>{YAO_TITLES[i]} · {cur.name}卦第{YAO_NAMES[i]}：</b>{(cur as any).bits[i]===1?YAO_YANG[i] : YAO_YIN[i]} <span style={{color:"#8a6d3b"}}>{YAO_ADVICE[i]}</span> {changing.includes(i)?"【變爻】此爻變動，吉凶轉化。":""}</div>)}
           </div>
-          <div style={{background:"#1e3a2f",color:"#f7ead0",padding:12,borderRadius:12,marginTop:10,fontSize:13,lineHeight:1.7}}><b>斷語 · {cur.full}：</b>{cur.judge} — 上卦{cur.upper}，下卦{cur.lower}。觀此卦象，宜觀時、順勢、守正。</div>
+          <div style={{background:"#1e3a2f",color:"#f7ead0",padding:12,borderRadius:12,marginTop:10,fontSize:13,lineHeight:1.7}}><b>斷語 · {cur.full}：</b>{cur.judge} — 上卦{cur.upper}，下卦{cur.lower}。<br/><span style={{color:"#ffe9a8"}}>{JUDGMENTS[cur.full] || "觀此卦象，宜觀時、順勢、守正。"}</span></div>
           <div style={{display:"flex",gap:8,marginTop:12,flexWrap:"wrap"}}>
             <button onClick={coinDivination} style={btnPrimary}>🪙 搖卦（擲銅錢）</button>
             <button onClick={saveRecord} style={btn}>儲存今日占卜</button>

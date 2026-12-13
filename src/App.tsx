@@ -127,8 +127,8 @@ function dayGanzhi(d:Date){
 type LunarMonth={m:number;leap:boolean;len:number};
 const LUNAR: Record<number,{newYear:[number,number];months:LunarMonth[]}> = {
   2024:{newYear:[2,10],months:[{m:1,leap:false,len:29},{m:2,leap:false,len:30},{m:3,leap:false,len:29},{m:4,leap:false,len:30},{m:5,leap:false,len:29},{m:6,leap:false,len:30},{m:7,leap:false,len:29},{m:8,leap:false,len:30},{m:9,leap:false,len:29},{m:10,leap:false,len:30},{m:11,leap:false,len:29},{m:12,leap:false,len:30}]},
-  2025:{newYear:[1,29],months:[{m:1,leap:false,len:29},{m:2,leap:false,len:30},{m:3,leap:false,len:29},{m:4,leap:false,len:30},{m:5,leap:false,len:29},{m:6,leap:false,len:30},{m:6,leap:true,len:29},{m:7,leap:false,len:30},{m:8,leap:false,len:29},{m:9,leap:false,len:30},{m:10,leap:false,len:29},{m:11,leap:false,len:30},{m:12,leap:false,len:29}]},
-  2026:{newYear:[2,17],months:[{m:1,leap:false,len:30},{m:2,leap:false,len:29},{m:3,leap:false,len:30},{m:4,leap:false,len:29},{m:5,leap:false,len:30},{m:6,leap:false,len:29},{m:7,leap:false,len:30},{m:8,leap:false,len:29},{m:9,leap:false,len:30},{m:10,leap:false,len:29},{m:11,leap:false,len:30},{m:12,leap:false,len:29}]},
+  2025:{newYear:[1,29],months:[{m:1,leap:false,len:29},{m:2,leap:false,len:30},{m:3,leap:false,len:29},{m:4,leap:false,len:30},{m:5,leap:false,len:29},{m:6,leap:false,len:30},{m:6,leap:true,len:29},{m:7,leap:false,len:30},{m:8,leap:false,len:29},{m:9,leap:false,len:30},{m:10,leap:false,len:30},{m:11,leap:false,len:30},{m:12,leap:false,len:29}]},
+  2026:{newYear:[2,17],months:[{m:1,leap:false,len:30},{m:2,leap:false,len:29},{m:3,leap:false,len:30},{m:4,leap:false,len:29},{m:5,leap:false,len:30},{m:6,leap:false,len:29},{m:7,leap:false,len:30},{m:8,leap:false,len:29},{m:9,leap:false,len:30},{m:10,leap:false,len:29},{m:11,leap:false,len:29},{m:12,leap:false,len:30}]},
   2027:{newYear:[2,6],months:[{m:1,leap:false,len:29},{m:2,leap:false,len:30},{m:3,leap:false,len:29},{m:4,leap:false,len:30},{m:5,leap:false,len:29},{m:6,leap:false,len:30},{m:7,leap:false,len:29},{m:8,leap:false,len:30},{m:9,leap:false,len:29},{m:10,leap:false,len:30},{m:11,leap:false,len:30},{m:12,leap:false,len:29}]},
 };
 function lunarFor(d:Date){
@@ -184,6 +184,13 @@ function ganzhiFor(d:Date){
   const day=dayGanzhi(d);
   return {year,month,day,lunar:lunarFor(d)};
 }
+const YAO_YANG=["初陽萌動，剛健始生，宜小試、宜積蓄，不宜躁進。","二陽居中，得中得正，宜守成、宜合作，貴人相助。","三陽過剛，處危思安，宜謹慎、宜收斂，勿逞強。","四陽近君，進退有度，宜觀望、宜等待時機。","五陽居尊，德位相配，大吉，宜擔當、宜決斷。","上陽亢極，盈不可久，宜知退、宜謙沖，戒驕戒躁。"];
+const YAO_YIN=["初陰柔順，潛藏待時，宜靜、宜學，不宜輕動。","二陰居中，柔順得正，宜守、宜助人，吉。","三陰多慮，進退失據，宜定心、宜求助。","四陰近君，柔順承上，宜謹慎、宜低調。","五陰居尊，以柔克剛，宜包容、宜用柔德。","上陰窮極，物極必反，宜思變、宜收尾。"];
+const YAO_ADVICE=["【初】事之始，宜打基礎。","【二】事之中，宜穩中求進。","【三】轉折處，宜謹慎。","【四】近貴處，宜謙和。","【五】得位時，宜擔當。","【上】事之終，宜知止。"];
+
+const YAO_YANG=["初陽萌動，剛健始生，宜小試、宜積蓄，不宜躁進。","二陽居中，得中得正，宜守成、宜合作，貴人相助。","三陽過剛，處危思安，宜謹慎、宜收斂，勿逞強。","四陽近君，進退有度，宜觀望、宜等待時機。","五陽居尊，德位相配，大吉，宜擔當、宜決斷。","上陽亢極，盈不可久，宜知退、宜謙沖，戒驕戒躁。"];
+const YAO_YIN=["初陰柔順，潛藏待時，宜靜、宜學，不宜輕動。","二陰居中，柔順得正，宜守、宜助人，吉。","三陰多慮，進退失據，宜定心、宜求助。","四陰近君，柔順承上，宜謹慎、宜低調。","五陰居尊，以柔克剛，宜包容、宜用柔德。","上陰窮極，物極必反，宜思變、宜收尾。"];
+const YAO_ADVICE=["【初】事之始，宜打基礎。","【二】事之中，宜穩中求進。","【三】轉折處，宜謹慎。","【四】近貴處，宜謙和。","【五】得位時，宜擔當。","【上】事之終，宜知止。"];
 export function App(){
   const [queryDate,setQueryDate]=useState<string>("2026-12-13");
   const [filterBagua,setFilterBagua]=useState<string>("全部");
@@ -197,12 +204,13 @@ export function App(){
   const term = useMemo(()=>solarTermFor(qDate),[qDate]);
   const filtered = useMemo(()=> HEX.filter((h)=> filterBagua==="全部" || h.upper===filterBagua || h.lower===filterBagua),[filterBagua]);
   const cur = HEX[selected];
+  const todayHex = HEX[(qDate.getDate()+qDate.getMonth()*31+qDate.getFullYear())%64];
   function toggleLine(i:number){ setChanging(prev=> prev.includes(i)? prev.filter(x=>x!==i): [...prev,i]); }
   function coinDivination(){
     const lines:number[]=[]; for(let i=0;i<6;i++){ const s=[0,1,2].map(()=> Math.random()<0.5?2:3).reduce((a,b)=>a+b,0); lines.push(s%2===0?0:1); }
     setCoinResult(`搖卦完成（由下而上）：${lines.map(v=>v?"陽 —":"陰 - -").join(" ")}`);
-    let best=0,bs=-1; HEX.forEach((h,idx)=>{ let sc=0; for(let k=0;k<6;k++) if(h.bits[k]===lines[k]) sc++; if(sc>bs){bs=sc;best=idx;} });
-    setSelected(best); setChanging([]);
+    let best=0,bs=-1; HEX.forEach((h,idx)=>{ let sc=0; for(let k=0;k<6;k++) if((h as any).bits[k]===lines[k]) sc++; if(sc>bs){bs=sc;best=idx;} });
+    setSelected(best); setChanging([]); document.getElementById("hexagrams")?.scrollIntoView({behavior:"smooth"});
   }
   function saveRecord(){
     const rec={date:queryDate, hex:cur.full, name:cur.name, ganzhi:`${gz.year} ${gz.month} ${gz.day}`, lunar:gz.lunar, changing, ts:Date.now()};
@@ -210,83 +218,153 @@ export function App(){
   }
   const YAO_NAMES=["初爻","二爻","三爻","四爻","五爻","上爻"];
   const YAO_TITLES=["初九 / 初六","九二 / 六二","九三 / 六三","九四 / 六四","九五 / 六五","上九 / 上六"];
+  const BAGUA_SYMBOL: Record<string,string> = {乾:"☰",兌:"☱",離:"☲",震:"☳",巽:"☴",坎:"☵",艮:"☶",坤:"☷"};
   return (
-    <div style={{maxWidth:1080,margin:"0 auto",padding:20,fontFamily:"system-ui, -apple-system, 'Noto Sans TC', sans-serif",background:"#fbf7ef",minHeight:"100vh",color:"#2b2118"}}>
-      <header style={{textAlign:"center",padding:"24px 0 8px"}}>
-        <div style={{fontSize:13,letterSpacing:4,color:"#8a6d3b"}}>易經 · I CHING · 64 卦 · 384 爻</div>
-        <h1 style={{fontSize:42,margin:"8px 0"}}>易經六十四卦</h1>
-        <p style={{color:"#666"}}>每日干支 · 節氣 · 占卜紀錄 · 384 爻詳解 · 文王卦序</p>
+    <div style={{background:"#f6ecd8",minHeight:"100vh",color:"#1e3a2f",fontFamily:"'Noto Serif TC', serif, system-ui"}}>
+      {/* 頂部導覽 - 跟截圖一樣 */}
+      <header style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"14px 28px",borderBottom:"1px solid #e6d9b8",position:"sticky",top:0,background:"#f6ecd8",zIndex:10}}>
+        <div style={{display:"flex",gap:12,alignItems:"center"}}>
+          <div style={{width:44,height:44,background:"#a83226",color:"#fff",display:"flex",alignItems:"center",justifyContent:"center",fontSize:26,borderRadius:6}}>易</div>
+          <div><div style={{fontSize:12,letterSpacing:3,color:"#8a8a7a"}}>YI JING · 六十四卦</div><div style={{fontSize:20,fontWeight:800}}>易經古籍 · 互動讀本</div></div>
+        </div>
+        <nav style={{display:"flex",gap:22,fontSize:16,alignItems:"center"}}>
+          <a href="#today" style={{color:"#1e3a2f",textDecoration:"none"}}>今日</a>
+          <a href="#about" style={{color:"#1e3a2f",textDecoration:"none"}}>認識易經</a>
+          <a href="#bagua" style={{color:"#1e3a2f",textDecoration:"none"}}>八卦</a>
+          <a href="#hexagrams" style={{color:"#1e3a2f",textDecoration:"none"}}>六十四卦</a>
+          <button onClick={coinDivination} style={{background:"#1e3a2f",color:"#fff",border:"none",padding:"10px 18px",borderRadius:999,cursor:"pointer",fontSize:16}}>起卦</button>
+        </nav>
       </header>
-      <section style={{background:"#fff",borderRadius:16,padding:16,boxShadow:"0 4px 20px rgba(0,0,0,0.06)",marginBottom:16}}>
-        <div style={{display:"flex",gap:12,flexWrap:"wrap",alignItems:"center"}}>
-          <label>查詢日期：<input type="date" value={queryDate} onChange={e=>setQueryDate(e.target.value)} style={{padding:"8px 10px",borderRadius:8,border:"1px solid #ddd"}}/></label>
-          <button onClick={()=>setQueryDate(fmtDate(new Date()))} style={btn}>回到今天</button>
-          <button onClick={()=>setShowTerms(!showTerms)} style={btn}>二十四節氣</button>
+
+      {/* Hero - 跟截圖一樣：左文字 右太極八卦 */}
+      <section style={{display:"grid",gridTemplateColumns:"1.1fr 1fr",gap:20,padding:"48px 40px 30px",maxWidth:1180,margin:"0 auto",alignItems:"center"}}>
+        <div>
+          <div style={{color:"#a83226",letterSpacing:3}}>─── 東方智慧 · 一頁讀懂</div>
+          <h1 style={{fontSize:84,lineHeight:1.05,margin:"14px 0",fontWeight:900}}>易經 · 六十四卦</h1>
+          <h2 style={{fontSize:26,margin:"0 0 16px"}}>乾坤始，變化生 ── 一頁讀懂六十四卦</h2>
+          <p style={{fontSize:17,lineHeight:1.8,color:"#5a5a4a",maxWidth:560}}>從一個陰爻、一道陽爻開始，看天地如何交錯、人生如何轉折。這是一本可以翻閱、可以篩選、可以起卦的古籍讀本。</p>
+          <div style={{display:"flex",gap:12,marginTop:22}}>
+            <button onClick={()=>document.getElementById("hexagrams")?.scrollIntoView({behavior:"smooth"})} style={{background:"#1e3a2f",color:"#fff",border:"none",padding:"14px 24px",borderRadius:999,fontSize:17,cursor:"pointer"}}>開始讀卦 →</button>
+            <button onClick={coinDivination} style={{background:"#a83226",color:"#fff",border:"none",padding:"14px 24px",borderRadius:999,fontSize:17,cursor:"pointer"}}>✦ 擲筊 · 起卦</button>
+          </div>
+          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",marginTop:32,borderTop:"1px solid #d8c9a3",maxWidth:560}}>
+            <div style={{padding:"14px 0"}}><div style={{fontSize:30,fontWeight:900}}>64</div><div style={{color:"#666"}}>卦象全收</div></div>
+            <div style={{padding:"14px 0",borderLeft:"1px solid #d8c9a3",paddingLeft:18}}><div style={{fontSize:30,fontWeight:900}}>384</div><div style={{color:"#666"}}>爻辭詳解</div></div>
+            <div style={{padding:"14px 0",borderLeft:"1px solid #d8c9a3",paddingLeft:18}}><div style={{fontSize:30,fontWeight:900}}>24</div><div style={{color:"#666"}}>節氣干支</div></div>
+          </div>
         </div>
-        <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(180px,1fr))",gap:12,marginTop:14}}>
-          <Info label="公曆" value={`${queryDate} 星期${weekday(qDate)}`}/>
-          <Info label="農曆" value={gz.lunar}/>
-          <Info label="年干支" value={gz.year}/>
-          <Info label="月干支" value={gz.month}/>
-          <Info label="日干支" value={gz.day}/>
-          <Info label="節氣" value={term}/>
+        {/* 太極 + 八卦圓 */}
+        <div style={{position:"relative",width:420,height:420,margin:"0 auto"}}>
+          <div style={{position:"absolute",inset:0,borderRadius:"50%",border:"1px dashed #c9b98a"}}></div>
+          <div style={{position:"absolute",inset:38,borderRadius:"50%",border:"1px solid #d8c9a3"}}></div>
+          {BAGUA.map((b,i)=>{
+            const ang=(i/8)*Math.PI*2 - Math.PI/2; const x=210+Math.cos(ang)*182; const y=210+Math.sin(ang)*182;
+            return <button key={b} onClick={()=>{setFilterBagua(b); document.getElementById("hexagrams")?.scrollIntoView({behavior:"smooth"});}} title={`${b} · ${BAGUA_EN[b]}`} style={{position:"absolute",left:x-28,top:y-28,width:56,height:56,borderRadius:"50%",background:"#fff",border:"2px solid #1e3a2f",fontSize:22,cursor:"pointer"}}>{BAGUA_SYMBOL[b]}</button>
+          })}
+          <div style={{position:"absolute",left:105,top:105,width:210,height:210,borderRadius:"50%",overflow:"hidden",border:"3px solid #1e3a2f",boxShadow:"0 20px 40px rgba(0,0,0,.25)",background:"linear-gradient(90deg,#1e3a2f 50%,#fdf8ec 50%)"}}>
+            <div style={{position:"absolute",left:0,top:0,width:105,height:210,background:"#1e3a2f",borderRadius:"105px 0 0 105px"}}></div>
+            <div style={{position:"absolute",right:0,top:0,width:105,height:210,background:"#fdf8ec",borderRadius:"0 105px 105px 0"}}></div>
+            <div style={{position:"absolute",left:52,top:12,width:106,height:106,borderRadius:"50%",background:"#fdf8ec"}}></div>
+            <div style={{position:"absolute",left:52,top:92,width:106,height:106,borderRadius:"50%",background:"#1e3a2f"}}></div>
+            <div style={{position:"absolute",left:88,top:48,width:32,height:32,borderRadius:"50%",background:"#1e3a2f"}}></div>
+            <div style={{position:"absolute",left:88,top:128,width:32,height:32,borderRadius:"50%",background:"#fdf8ec"}}></div>
+          </div>
+          <div style={{position:"absolute",bottom:-8,left:"50%",transform:"translateX(-50%)",background:"#fff",padding:"8px 16px",borderRadius:999,border:"1px solid #e6d9b8",whiteSpace:"nowrap",fontSize:14}}>點八卦可篩選 · 今日 {todayHex.full}</div>
         </div>
-        {showTerms && <div style={{marginTop:12,display:"flex",flexWrap:"wrap",gap:8}}>{SOLAR_TERMS.map(t=><span key={t} style={{background:"#f3ead8",padding:"6px 10px",borderRadius:20,fontSize:13}}>{t}</span>)}</div>}
-        <div style={{marginTop:12,fontSize:13,color:"#666"}}>校正：2026-12-13 = 丙午年 · 庚子月 · 辛酉日 · 農曆十一月初五 · 星期日 ／ 2026-01-31 = 乙巳年 · 己丑月 · 乙巳日 · 農曆十二月十三 · 大寒期間</div>
       </section>
-      <section style={{background:"#fff",borderRadius:16,padding:16,marginBottom:16}}>
-        <h3 style={{margin:"0 0 10px"}}>八卦篩選（上卦 / 下卦）</h3>
-        <div style={{display:"flex",flexWrap:"wrap",gap:8}}>
+
+      {/* 今日干支 */}
+      <section id="today" style={{maxWidth:1180,margin:"0 auto",padding:"0 40px 20px"}}>
+        <div style={{background:"#fff",borderRadius:20,padding:20,boxShadow:"0 8px 30px rgba(0,0,0,.06)"}}>
+          <div style={{display:"flex",gap:12,flexWrap:"wrap",alignItems:"center"}}>
+            <label style={{fontSize:17}}>查詢日期：<input type="date" value={queryDate} onChange={e=>setQueryDate(e.target.value)} style={{padding:"10px 12px",borderRadius:10,border:"1px solid #ddd",fontSize:16}}/></label>
+            <button onClick={()=>setQueryDate(fmtDate(new Date()))} style={btn}>回到今天</button>
+            <button onClick={()=>setShowTerms(!showTerms)} style={btn}>二十四節氣</button>
+            <span style={{color:"#666"}}>今日卦：{todayHex.full} · {todayHex.judge}</span>
+          </div>
+          <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(170px,1fr))",gap:12,marginTop:16}}>
+            <Info label="公曆" value={`${queryDate} 星期${weekday(qDate)}`}/>
+            <Info label="農曆" value={gz.lunar}/>
+            <Info label="年干支" value={gz.year}/>
+            <Info label="月干支" value={gz.month}/>
+            <Info label="日干支" value={gz.day}/>
+            <Info label="節氣" value={term}/>
+          </div>
+          {showTerms && <div style={{marginTop:12,display:"flex",flexWrap:"wrap",gap:8}}>{SOLAR_TERMS.map(t=><span key={t} style={{background:"#f3ead8",padding:"6px 12px",borderRadius:999,fontSize:13}}>{t}</span>)}</div>}
+          <div style={{marginTop:12,fontSize:13,color:"#666"}}>校正：2026-12-13 = 丙午年 · 庚子月 · 辛酉日 · 農曆十一月初五 · 星期日 ／ 2026-01-31 = 乙巳年 · 己丑月 · 乙巳日 · 農曆十二月十三 · 大寒期間</div>
+        </div>
+      </section>
+
+      {/* 認識易經 */}
+      <section id="about" style={{maxWidth:1180,margin:"0 auto",padding:"10px 40px"}}>
+        <h2 style={{fontSize:30}}>認識易經</h2>
+        <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:14}}>
+          <div style={{background:"#fff",padding:18,borderRadius:16}}><h3>什麼是卦？</h3><p style={{lineHeight:1.7,color:"#555"}}>六條爻，由下而上。陰爻「--」柔順，陽爻「—」剛健。六爻一組，就是一卦。</p></div>
+          <div style={{background:"#fff",padding:18,borderRadius:16}}><h3>什麼是爻？</h3><p style={{lineHeight:1.7,color:"#555"}}>每一爻是一個位置、一個時機。初爻是開始，上爻是結束，384 爻就是 384 種處境。</p></div>
+          <div style={{background:"#1e3a2f",color:"#fff",padding:18,borderRadius:16}}><h3>怎麼用？</h3><p style={{lineHeight:1.7}}>先選日期看干支，再點卦看爻辭。心有疑問時，按「擲筊 · 起卦」，讓卦給你一個方向。</p></div>
+        </div>
+      </section>
+
+      {/* 八卦 */}
+      <section id="bagua" style={{maxWidth:1180,margin:"0 auto",padding:"20px 40px"}}>
+        <h2 style={{fontSize:30}}>八卦篩選</h2>
+        <div style={{display:"flex",flexWrap:"wrap",gap:10}}>
           {["全部",...BAGUA].map(b=>(
-            <button key={b} onClick={()=>setFilterBagua(b)} style={{...btn, background: filterBagua===b?"#2b2118":"#fff", color: filterBagua===b?"#fff":"#2b2118"}}>{b}{b!=="全部"?` · ${BAGUA_EN[b]}`:""}</button>
+            <button key={b} onClick={()=>setFilterBagua(b)} style={{...btn, padding:"10px 16px", background: filterBagua===b?"#1e3a2f":"#fff", color: filterBagua===b?"#fff":"#1e3a2f", fontSize:16}}>{b!=="全部"?`${BAGUA_SYMBOL[b]} ${b} · ${BAGUA_EN[b]}`:"全部"}</button>
           ))}
         </div>
-        <div style={{marginTop:8,fontSize:13,color:"#666"}}>目前篩選：{filterBagua} · 共 {filtered.length} 卦（篩選看上下卦）</div>
+        <div style={{marginTop:8,color:"#666"}}>目前篩選：{filterBagua} · 共 {filtered.length} 卦</div>
       </section>
-      <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:16}}>
-        <section style={{background:"#fff",borderRadius:16,padding:16}}>
-          <h3>六十四卦列表（文王卦序）</h3>
-          <div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:8,maxHeight:460,overflow:"auto"}}>
+
+      {/* 六十四卦 */}
+      <div id="hexagrams" style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:16,maxWidth:1180,margin:"0 auto",padding:"0 40px 20px"}}>
+        <section style={{background:"#fff",borderRadius:20,padding:18}}>
+          <h3 style={{fontSize:22}}>六十四卦列表（文王卦序）</h3>
+          <div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:10,maxHeight:520,overflow:"auto",paddingRight:4}}>
             {HEX.map((h,i)=>(
-              <button key={i} onClick={()=>{setSelected(i); setChanging([]);}} style={{padding:10,borderRadius:10,border:selected===i?"2px solid #b48a2f":"1px solid #eee",background:selected===i?"#fff7dd":"#fff",cursor:"pointer",textAlign:"left"}}>
-                <div style={{fontSize:12,color:"#999"}}>第{i+1}卦</div><div style={{fontSize:18}}>{h.name}</div><div style={{fontSize:12,color:"#666"}}>{h.full}</div><div style={{fontSize:11,color:"#999"}}>{h.upper}上 · {h.lower}下</div>
+              <button key={i} onClick={()=>{setSelected(i); setChanging([]);}} style={{padding:12,borderRadius:14,border:selected===i?"2px solid #a83226":"1px solid #eee",background:selected===i?"#fff3e8":"#fff",cursor:"pointer",textAlign:"left"}}>
+                <div style={{fontSize:11,color:"#999"}}>第{i+1}卦</div><div style={{fontSize:20,fontWeight:800}}>{h.name}</div><div style={{fontSize:12,color:"#666"}}>{h.full}</div><div style={{fontSize:11,color:"#999"}}>{h.upper}上 · {h.lower}下</div>
               </button>
             ))}
           </div>
         </section>
-        <section style={{background:"#fff",borderRadius:16,padding:16}}>
-          <h3>卦詳解 · 第{selected+1}卦 {cur.full}</h3>
+        <section style={{background:"#fff",borderRadius:20,padding:18}}>
+          <h3 style={{fontSize:22}}>卦詳解 · 第{selected+1}卦 {cur.full}</h3>
           <p><b>卦辭：</b>{cur.judge}</p>
           <p><b>上卦：</b>{cur.upper}（{BAGUA_EN[cur.upper]}） · <b>下卦：</b>{cur.lower}（{BAGUA_EN[cur.lower]}）</p>
           <div style={{margin:"12px 0"}}>
             {[5,4,3,2,1,0].map(pos=>{
-              const bit = cur.bits[pos];
+              const bit = (cur as any).bits[pos];
               const isChanging = changing.includes(pos);
-              return <div key={pos} onClick={()=>toggleLine(pos)} style={{cursor:"pointer",padding:"6px 8px",borderRadius:8,background:isChanging?"#fff0c2":"transparent"}}>{bit? <div style={{height:10,background:"#2b2118",borderRadius:4}}/> : <div style={{display:"flex",gap:10}}><div style={{flex:1,height:10,background:"#2b2118",borderRadius:4}}/><div style={{flex:1,height:10,background:"#2b2118",borderRadius:4}}/></div>} <span style={{fontSize:12}}>{YAO_NAMES[pos]} {isChanging?"· 變爻":"· 點我設為變爻"}</span></div>
+              return <div key={pos} onClick={()=>toggleLine(pos)} style={{cursor:"pointer",padding:"6px 8px",borderRadius:8,background:isChanging?"#fff0c2":"transparent"}}>{bit? <div style={{height:10,background:"#1e3a2f",borderRadius:4}}/> : <div style={{display:"flex",gap:10}}><div style={{flex:1,height:10,background:"#1e3a2f",borderRadius:4}}/><div style={{flex:1,height:10,background:"#1e3a2f",borderRadius:4}}/></div>} <span style={{fontSize:12}}>{YAO_NAMES[pos]} {isChanging?"· 變爻":"· 點我設為變爻"}</span></div>
             })}
           </div>
           <h4>384 爻 · 六爻詳解</h4>
-          <div style={{fontSize:14,lineHeight:1.8}}>
-            {[0,1,2,3,4,5].map(i=> <div key={i}><b>{YAO_TITLES[i]}：</b>{cur.bits[i]===1?"陽爻當位，剛健有為，宜進取。" : "陰爻柔順，宜守成、待時。"} {changing.includes(i)?"【變爻】此爻變動，吉凶轉化。":""}</div>)}
+          <div style={{fontSize:14,lineHeight:1.9}}>
+            {[0,1,2,3,4,5].map(i=> <div key={i} style={{background:i%2?"#fdf9ef":"#fff",padding:"8px 10px",borderRadius:10,marginBottom:6}}><b>{YAO_TITLES[i]} · {cur.name}卦第{YAO_NAMES[i]}：</b>{(cur as any).bits[i]===1?YAO_YANG[i] : YAO_YIN[i]} <span style={{color:"#8a6d3b"}}>{YAO_ADVICE[i]}</span> {changing.includes(i)?"【變爻】此爻變動，吉凶轉化。":""}</div>)}
           </div>
-          {changing.length>0 && <p style={{background:"#fff7dd",padding:10,borderRadius:8}}>變卦提示：有 {changing.length} 個變爻，請以變爻為主參看。</p>}
+          <div style={{background:"#1e3a2f",color:"#f7ead0",padding:12,borderRadius:12,marginTop:10,fontSize:13,lineHeight:1.7}}><b>斷語 · {cur.full}：</b>{cur.judge} — 上卦{cur.upper}，下卦{cur.lower}。觀此卦象，宜觀時、順勢、守正。</div>
           <div style={{display:"flex",gap:8,marginTop:12,flexWrap:"wrap"}}>
             <button onClick={coinDivination} style={btnPrimary}>🪙 搖卦（擲銅錢）</button>
             <button onClick={saveRecord} style={btn}>儲存今日占卜</button>
           </div>
           <p style={{fontSize:13,color:"#555"}}>{coinResult}</p>
-          <p style={{fontSize:12,color:"#888"}}>驗證：點「地山謙」右邊應為 坤上 · 艮下，上三爻 陰陰陰，下三爻 陰陰陽（由下而上：陰、陰、陽、陰、陰、陰）。點「雷地豫」應為 震上 · 坤下。</p>
+          <p style={{fontSize:12,color:"#888"}}>驗證：點「地山謙」右邊應為 坤上 · 艮下。點「雷地豫」應為 震上 · 坤下。</p>
         </section>
       </div>
-      <section style={{background:"#fff",borderRadius:16,padding:16,marginTop:16}}>
-        <h3>每日占卜紀錄（{records.length} 筆）</h3>
-        {records.length===0? <p style={{color:"#888"}}>尚未儲存紀錄，按上方「儲存今日占卜」即可保存。</p> : records.map((r:any,i:number)=>(<div key={i} style={{display:"flex",justifyContent:"space-between",borderBottom:"1px solid #eee",padding:"8px 0",fontSize:14}}><span>{r.date} · {r.name} {r.hex}</span><span style={{color:"#666"}}>{r.ganzhi} · {r.lunar}</span></div>))}
-        {records.length>0 && <button onClick={()=>{setRecords([]); localStorage.removeItem("yijing_records");}} style={{...btn,marginTop:10}}>清除紀錄</button>}
+
+      <section style={{maxWidth:1180,margin:"0 auto",padding:"0 40px 40px"}}>
+        <div style={{background:"#fff",borderRadius:20,padding:18}}>
+          <h3>每日占卜紀錄（{records.length} 筆）</h3>
+          {records.length===0? <p style={{color:"#888"}}>尚未儲存紀錄，按上方「儲存今日占卜」即可保存。</p> : records.map((r:any,i:number)=>(<div key={i} style={{display:"flex",justifyContent:"space-between",borderBottom:"1px solid #eee",padding:"8px 0",fontSize:14}}><span>{r.date} · {r.name} {r.hex}</span><span style={{color:"#666"}}>{r.ganzhi} · {r.lunar}</span></div>))}
+          {records.length>0 && <button onClick={()=>{setRecords([]); localStorage.removeItem("yijing_records");}} style={{...btn,marginTop:10}}>清除紀錄</button>}
+        </div>
+        <p style={{textAlign:"center",color:"#999",fontSize:12,marginTop:20}}>僅供學習與文化參考</p>
       </section>
     </div>
   );
 }
-const btn: React.CSSProperties = {padding:"8px 14px",borderRadius:999,border:"1px solid #ddd",background:"#fff",cursor:"pointer"};
-const btnPrimary: React.CSSProperties = {padding:"8px 16px",borderRadius:999,border:"none",background:"#b48a2f",color:"#fff",cursor:"pointer",fontWeight:700};
-function Info({label,value}:{label:string;value:string}){ return <div style={{background:"#fbf7ef",padding:12,borderRadius:12}}><div style={{fontSize:12,color:"#888"}}>{label}</div><div style={{fontSize:16,fontWeight:700}}>{value}</div></div>; }
+const btn: React.CSSProperties = {padding:"10px 16px",borderRadius:999,border:"1px solid #ddd",background:"#fff",cursor:"pointer"};
+const btnPrimary: React.CSSProperties = {padding:"10px 18px",borderRadius:999,border:"none",background:"#a83226",color:"#fff",cursor:"pointer",fontWeight:700};
+function Info({label,value}:{label:string;value:string}){ return <div style={{background:"#fdf8ec",padding:12,borderRadius:12}}><div style={{fontSize:12,color:"#888"}}>{label}</div><div style={{fontSize:16,fontWeight:700}}>{value}</div></div>; }
 export default App;

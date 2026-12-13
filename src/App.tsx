@@ -441,10 +441,11 @@ export function App(){
           <h3 style={{fontSize:22}}>卦詳解 · 第{selected+1}卦 {cur.full}</h3>
           {lastChange && lastChange.toIdx===selected && <div style={{background:"#fff3e8",border:"2px solid #a83226",borderRadius:14,padding:"14px 16px",marginBottom:12}}>
             <div style={{fontWeight:700,fontSize:15}}>變卦詳解 · 由「{lastChange.from}」變成「{cur.full}」</div>
+            <div style={{fontSize:13,color:"#666",marginTop:4}}>你現在在看變卦「{cur.full}」的詳解。看完按下面的「收起」，會回到本卦「{lastChange.from}」那一頁，三爻還是變爻，右邊還是會看到變成「{cur.full}」。</div>
             <div style={{fontSize:14,lineHeight:1.8,marginTop:6}}>變爻：{lastChange.changing.map((i)=>YAO_NAMES[i]).join("、")} 變動（{lastChange.changing.map((i)=>{ const fromHex = HEX[lastChange.fromIdx]; const fb = (fromHex as any).bits[i]; return `${YAO_NAMES[i]}由${fb===1?"陽 —":"陰 - -"}變${fb===1?"陰 - -":"陽 —"}`; }).join("；")}）。本卦是現在的處境，變卦是變動後的走向。</div>
             <div style={{fontSize:14,lineHeight:1.8,marginTop:6}}><b>變卦斷語：</b>{cur.judge} — {JUDGMENTS[cur.full]}</div>
             <div style={{fontSize:14,lineHeight:1.8,marginTop:6}}><b>變了的那幾爻，在變卦裡怎麼解：</b><br/>{lastChange.changing.map((i)=>{ const fb = (HEX[lastChange.fromIdx] as any).bits[i]; const tb = (cur as any).bits[i]; const pos = ["初","二","三","四","五","上"][i]; return `${i===0?`初${tb===1?"九":"六"}`:i===5?`上${tb===1?"九":"六"}`:`${tb===1?"九":"六"}${pos}`}（變卦第${YAO_NAMES[i]}）：${tb===1?YAO_YANG[i]:YAO_YIN[i]} ${YAO_ADVICE[i]}`; }).join("；")}</div>
-            <button onClick={()=>setLastChange(null)} style={{...btn,marginTop:8}}>收起變卦說明</button>
+            <button onClick={()=>{ const lc = lastChange; setLastChange(null); if(lc){ setSelected(lc.fromIdx); setChanging(lc.changing); setTimeout(()=>{ document.getElementById("hexagrams")?.scrollIntoView({behavior:"smooth"}); }, 50); } }} style={{...btn,marginTop:8}}>收起變卦說明 · 回到「{lastChange.from}」變「{lastChange.to}」</button>
           </div>}
           <p><b>卦辭：</b>{cur.judge}</p>
           <p><b>上卦：</b>{cur.upper} · <b>下卦：</b>{cur.lower}（上坎下兌就是坎上、兌下，例如水澤節就是上坎下兌）</p>

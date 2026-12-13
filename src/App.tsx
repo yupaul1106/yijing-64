@@ -376,7 +376,8 @@ export function App(){
     <div style={{background:"#f6ecd8",minHeight:"100vh",color:"#1e3a2f",fontFamily:"'Noto Serif TC', serif, system-ui"}}>
       <style>{`
         * { box-sizing: border-box; }
-        html, body { overflow-x: hidden; }
+        html, body { overflow-x: hidden; max-width: 100vw; }
+        body { overflow-x: clip; }
         @media (max-width: 760px) {
           /* 頂部：上下兩排，不要左右硬擠，標題不准一字一排 */
           .m-header { padding: 10px 14px 8px !important; flex-direction: column !important; align-items: stretch !important; gap: 8px !important; }
@@ -388,16 +389,21 @@ export function App(){
           .m-header nav button { font-size: 14px !important; white-space: nowrap !important; padding: 8px 14px !important; min-height: 40px !important; }
           /* Hero：標題、按鈕、統計不要被切 */
           .m-hero { grid-template-columns: 1fr !important; padding: 18px 16px 8px !important; gap: 0 !important; overflow: visible !important; }
+          .m-hero { overflow-x: clip !important; max-width: 100vw !important; }
+          .m-hero > div:first-child { min-width: 0 !important; max-width: 100% !important; }
+          .m-hero > div:last-child { width: 100% !important; overflow: visible !important; }
           .m-hero h1 { font-size: 32px !important; line-height: 1.25 !important; white-space: normal !important; overflow-wrap: break-word !important; }
+          .m-hero h2 { font-size: 20px !important; line-height: 1.4 !important; white-space: normal !important; overflow-wrap: break-word !important; max-width: 100% !important; }
           .m-hero p { font-size: 15px !important; line-height: 1.7 !important; max-width: none !important; }
           .m-hero-btns { flex-wrap: wrap !important; gap: 10px !important; }
-          .m-hero-btns button, .m-hero-btns a { flex: 1 1 140px !important; white-space: nowrap !important; }
+          .m-hero-btns button, .m-hero-btns a { flex: 1 1 0 !important; min-width: 0 !important; white-space: nowrap !important; padding: 13px 8px !important; font-size: 15px !important; }
           .m-hero-stats { grid-template-columns: 1fr 1fr 1fr !important; max-width: none !important; gap: 8px !important; }
-          .m-hero-stats > div { padding: 8px 4px !important; min-width: 0 !important; }
+          .m-hero-stats > div { padding: 8px 4px !important; min-width: 0 !important; overflow-wrap: break-word !important; }
+          .m-hero-stats > div:nth-child(2), .m-hero-stats > div:nth-child(3) { padding-left: 10px !important; }
           .m-hero-stats > div > div:first-child { font-size: 26px !important; }
           .m-hero-stats > div > div:last-child { font-size: 12px !important; white-space: nowrap !important; }
           /* 太極圖：置中、不要被切、下面留空不要疊到下一區 */
-          .m-hero-visual { order: -1 !important; margin: 0 auto !important; transform: scale(0.76) !important; transform-origin: top center !important; margin-bottom: -80px !important; max-width: 100% !important; display: block !important; }
+          .m-hero-visual { order: -1 !important; transform: scale(0.74) !important; transform-origin: top center !important; margin: 8px -31px -105px -31px !important; max-width: none !important; width: 420px !important; flex-shrink: 0 !important; display: block !important; }
           .m-section { padding-left: 16px !important; padding-right: 16px !important; }
           .m-about-grid { grid-template-columns: 1fr !important; }
           .m-terms { grid-template-columns: repeat(4, 1fr) !important; }
@@ -411,7 +417,7 @@ export function App(){
         }
         @media (max-width: 420px) {
           .m-hero h1 { font-size: 30px !important; }
-          .m-hero-visual { transform: scale(0.66) !important; margin-bottom: -120px !important; }
+          .m-hero-visual { transform: scale(0.68) !important; margin: 8px -31px -130px -31px !important; }
           .m-terms { grid-template-columns: repeat(3, 1fr) !important; }
           .m-header nav a { font-size: 12px !important; }
         }
@@ -546,7 +552,7 @@ export function App(){
             <div style={{fontSize:14,lineHeight:1.8,marginTop:6}}>變爻：{lastChange.changing.map((i)=>YAO_NAMES[i]).join("、")} 變動（{lastChange.changing.map((i)=>{ const fromHex = HEX[lastChange.fromIdx]; const fb = (fromHex as any).bits[i]; return `${YAO_NAMES[i]}由${fb===1?"陽 —":"陰 - -"}變${fb===1?"陰 - -":"陽 —"}`; }).join("；")}）。本卦是現在的處境，變卦是變動後的走向。</div>
             <div style={{fontSize:14,lineHeight:1.8,marginTop:6}}><b>變卦斷語：</b>{cur.judge} — {JUDGMENTS[cur.full]}</div>
             <div style={{fontSize:14,lineHeight:1.8,marginTop:6}}><b>變了的那幾爻，在變卦裡怎麼解：</b><br/>{lastChange.changing.map((i)=>{ const fb = (HEX[lastChange.fromIdx] as any).bits[i]; const tb = (cur as any).bits[i]; const pos = ["初","二","三","四","五","上"][i]; return `${i===0?`初${tb===1?"九":"六"}`:i===5?`上${tb===1?"九":"六"}`:`${tb===1?"九":"六"}${pos}`}（變卦第${YAO_NAMES[i]}）：${tb===1?YAO_YANG[i]:YAO_YIN[i]} ${YAO_ADVICE[i]}`; }).join("；")}</div>
-            <button onClick={()=>{ const lc = lastChange; setLastChange(null); if(lc){ setSelected(lc.fromIdx); setChanging(lc.changing); setTimeout(()=>{ document.getElementById("hexagrams")?.scrollIntoView({behavior:"smooth"}); }, 50); } }} style={{...btn,marginTop:8}}>收起變卦說明 · 回到「{lastChange.from}」變「{lastChange.to}」</button>
+            <button onClick={()=>{ const lc = lastChange; setLastChange(null); if(lc){ setSelected(lc.fromIdx); setChanging(lc.changing); setTimeout(()=>{ document.getElementById("hex-detail")?.scrollIntoView({behavior:"smooth",block:"start"}); }, 80); } }} style={{...btn,marginTop:8}}>收起變卦說明 · 回到「{lastChange.from}」變「{lastChange.to}」</button>
           </div>}
           <p><b>卦辭：</b>{cur.judge}</p>
           <p><b>上卦：</b>{cur.upper} · <b>下卦：</b>{cur.lower}（上坎下兌就是坎上、兌下，例如水澤節就是上坎下兌）</p>
@@ -585,7 +591,7 @@ export function App(){
                 })}</div>
                 <div style={{fontSize:13,lineHeight:1.7,marginTop:10}}><b>怎麼看：</b>本卦是現在的處境，變卦是變動後的走向。{changedHex ? `由「${cur.full}」變成「${changedHex.full}」：${changedHex.judge}` : ""}</div>
                 <div style={{display:"flex",gap:8,marginTop:10,flexWrap:"wrap"}}>
-                  <button onClick={()=>{ if(foundIdx>=0){ setLastChange({from:cur.full,to:changedHex?changedHex.full:"",changing:[...changing],fromIdx:selected,toIdx:foundIdx}); setSelected(foundIdx); setChanging([]); setTimeout(()=>{ document.getElementById("hexagrams")?.scrollIntoView({behavior:"smooth"}); }, 50); } }} style={btnPrimary}>查看變卦詳解 →</button>
+                  <button onClick={()=>{ if(foundIdx>=0){ setLastChange({from:cur.full,to:changedHex?changedHex.full:"",changing:[...changing],fromIdx:selected,toIdx:foundIdx}); setSelected(foundIdx); setChanging([]); setTimeout(()=>{ document.getElementById("hex-detail")?.scrollIntoView({behavior:"smooth",block:"start"}); }, 80); } }} style={btnPrimary}>查看變卦詳解 →</button>
                   <button onClick={()=>setChanging([])} style={btn}>清除變爻</button>
                 </div>
               </div>;

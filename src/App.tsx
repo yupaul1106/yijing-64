@@ -249,7 +249,7 @@ const YAO_YIN=["初陰柔順，潛藏待時，宜靜、宜學，不宜輕動。"
 const YAO_ADVICE=["【初】事之始，宜打基礎。","【二】事之中，宜穩中求進。","【三】轉折處，宜謹慎。","【四】近貴處，宜謙和。","【五】得位時，宜擔當。","【上】事之終，宜知止。"];
 
 export function App(){
-  const [queryDate,setQueryDate]=useState<string>("2026-12-13");
+  const [queryDate,setQueryDate]=useState<string>(()=>fmtDate(new Date()));
   const [filterBagua,setFilterBagua]=useState<string>("全部");
   const [selected,setSelected]=useState<number>(14);
   const [changing,setChanging]=useState<number[]>([]);
@@ -260,6 +260,7 @@ export function App(){
   const [coinLines,setCoinLines]=useState<number[]|null>(null);
   const [lastChange,setLastChange]=useState<{from:string,to:string,changing:number[],fromIdx:number,toIdx:number}|null>(null);
   const qDate = useMemo(()=>{ const p=queryDate.split("-").map(Number); return new Date(p[0],p[1]-1,p[2]); },[queryDate]);
+  const isToday = queryDate === fmtDate(new Date());
   const gz = useMemo(()=>ganzhiFor(qDate),[qDate]);
   const term = useMemo(()=>solarTermFor(qDate),[qDate]);
   const termStartText = useMemo(()=>solarTermStartText(qDate, term),[qDate, term]);
@@ -396,6 +397,7 @@ export function App(){
         body { overflow-x: clip !important; }
         body { overflow-x: clip; }
         @media (max-width: 760px) {
+          .m-today-hex { width: 100% !important; text-align: center !important; margin-top: 4px !important; }
           /* 頂部：上下兩排，不要左右硬擠，標題不准一字一排 */
           .m-header { padding: 10px 14px 8px !important; flex-direction: column !important; align-items: stretch !important; gap: 8px !important; }
           .m-header-top { width: 100% !important; flex-wrap: nowrap !important; }
@@ -504,7 +506,7 @@ export function App(){
             <div style={{position:"absolute",left:88,top:128,width:32,height:32,borderRadius:"50%",background:"#fdf8ec"}}></div>
           </div>
         </div>
-        <div className="m-taiji-pill" style={{textAlign:"center",marginTop:12,width:"100%"}}><span style={{background:"#fff",padding:"8px 16px",borderRadius:999,border:"1px solid #e6d9b8",fontSize:14,display:"inline-block",maxWidth:"100%",boxSizing:"border-box"}}>點任一卦篩選 · 今日值日卦 {todayHex.full}</span></div>
+        <div className="m-taiji-pill" style={{textAlign:"center",marginTop:12,width:"100%"}}><span style={{background:"#fff",padding:"8px 16px",borderRadius:999,border:"1px solid #e6d9b8",fontSize:14,display:"inline-block",maxWidth:"100%",boxSizing:"border-box"}}>點任一卦篩選</span></div>
         </div>
       </section>
       {/* 今日干支 */}
@@ -514,7 +516,7 @@ export function App(){
             <label style={{fontSize:17}}>查詢日期：<input type="date" value={queryDate} onChange={e=>setQueryDate(e.target.value)} style={{padding:"10px 12px",borderRadius:10,border:"1px solid #ddd",fontSize:16}}/></label>
             <button onClick={()=>setQueryDate(fmtDate(new Date()))} style={btn}>回到今天</button>
             <button onClick={()=>{ const next=!showTerms; setShowTerms(next); if(next){ setTimeout(()=>jumpToTerms(), 150); } }} style={btn}>二十四節氣</button>
-            <span style={{color:"#666"}}>今日卦：{todayHex.full} · {todayHex.judge}</span>
+            <span className="m-today-hex" style={{background:"#a83226",color:"#fff",fontWeight:800,fontSize:15,padding:"9px 16px",borderRadius:999,border:"2px solid #f5c86b",boxShadow:"0 4px 14px rgba(168,50,38,.35)",display:"inline-block",lineHeight:1.4}}>{isToday ? "★ 今日值日卦" : "★ 查詢日值日卦"} · {todayHex.full}</span>
           </div>
           <div className="m-info-grid" style={{display:"grid",gridTemplateColumns:"repeat(5,1fr)",gap:12,marginTop:16}}>
             <Info label="農曆" value={gz.lunar}/>
